@@ -76,7 +76,7 @@ export default function OnboardingPage() {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: "url('/bizpilot-onboarding-background.png')",
+          backgroundImage: "url('/bizpilot-onboarding-background.webp')",
           backgroundPosition: "center center",
         }}
       />

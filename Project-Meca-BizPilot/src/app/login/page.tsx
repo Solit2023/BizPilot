@@ -42,7 +42,7 @@ export default function LoginPage() {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: "url('/bizpilot-auth-background.png')",
+          backgroundImage: "url('/bizpilot-auth-background.webp')",
           backgroundPosition: "center center",
         }}
       />

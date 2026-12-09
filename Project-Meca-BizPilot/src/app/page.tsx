@@ -520,11 +520,12 @@ const financialBreakdown = financialCurrencies.map((currency) => {
   return <div className="min-h-screen md:flex">
 
         <aside
-            className={`flex min-h-screen flex-shrink-0 flex-col bg-[#0b1730] p-4 text-white transition-all duration-300 ${
-              sidebarCollapsed
-                ? "hidden"
-                : "fixed inset-y-0 left-0 z-50 h-screen w-64 md:static md:min-h-screen md:h-auto"
-            }`}
+          className={`flex min-h-screen flex-shrink-0 flex-col bg-[#0b1730] p-4 pt-20 text-white transition-all duration-300 md:pt-4 ${
+            sidebarCollapsed
+              ? "hidden"
+              : "fixed inset-0 z-50 h-screen w-full overflow-y-auto md:static md:min-h-screen md:h-auto md:w-64"
+          }`}
+
 
             >
               <div className="mb-8">

@@ -79,7 +79,7 @@ export default function SignupPage() {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: "url('/bizpilot-signup-background.png')",
+          backgroundImage: "url('/bizpilot-signup-background.webp')",
           backgroundPosition: "center center",
         }}
       />
