@@ -1,0 +1,1134 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createClient } from "../../lib/supabase/client";
+import Link from "next/link";
+
+type Business = {
+  id: string;
+  name: string;
+  base_currency: string;
+};
+
+type Sale = {
+  id: string;
+  sale_number: string;
+  sold_at: string;
+  currency: string;
+  subtotal_minor: number;
+  discount_minor: number;
+  tax_minor: number;
+  total_minor: number;
+  amount_paid_minor: number;
+};
+
+type SaleItem = {
+  id: string;
+  sale_id: string;
+  product_id: string | null;
+  description: string;
+  quantity: number;
+  unit_price_minor: number;
+  line_total_minor: number;
+  cost_price_minor: number;
+};
+
+type CustomerPayment = {
+  id: string;
+  sale_id: string;
+  amount_minor: number;
+  received_at: string;
+};
+
+type Expense = {
+  id: string;
+  category: string;
+  description: string | null;
+  amount_minor: number;
+  currency: string;
+  payment_method: string;
+  spent_at: string;
+};
+
+function getPeriodRange(
+  period: string,
+  customStart?: string,
+  customEnd?: string
+) {
+  const now = new Date();
+
+  let start = new Date(now);
+  let end = new Date(now);
+
+  if (period === "custom" && customStart && customEnd) {
+    const [startYear, startMonth, startDay] = customStart
+      .split("-")
+      .map(Number);
+
+    const [endYear, endMonth, endDay] = customEnd
+      .split("-")
+      .map(Number);
+
+    start = new Date(startYear, startMonth - 1, startDay);
+    end = new Date(endYear, endMonth - 1, endDay + 1);
+  } else if (period === "day") {
+    start.setHours(0, 0, 0, 0);
+    end.setDate(end.getDate() + 1);
+    end.setHours(0, 0, 0, 0);
+  } else if (period === "week") {
+    const day = start.getDay();
+    const daysSinceMonday = (day + 6) % 7;
+
+    start.setDate(start.getDate() - daysSinceMonday);
+    start.setHours(0, 0, 0, 0);
+
+    end = new Date(start);
+    end.setDate(end.getDate() + 7);
+  } else {
+    start.setDate(1);
+    start.setHours(0, 0, 0, 0);
+
+    end = new Date(
+      start.getFullYear(),
+      start.getMonth() + 1,
+      1
+    );
+  }
+
+  return {
+    start: start.toISOString(),
+    end: end.toISOString(),
+  };
+}
+
+    function formatReportMoney(
+      amountMinor: number,
+      currency: string
+    ) {
+      return new Intl.NumberFormat("en-KE", {
+        style: "currency",
+        currency,
+      }).format(amountMinor / 100);
+    }
+
+    export default function ReportsPage() {
+      const supabase = createClient();
+      async function loadReportData(
+      businessId: string,
+      selectedPeriod: string,
+      customStart?: string,
+      customEnd?: string
+    ) {
+      setReportLoading(true);
+      setError("");
+
+      try {
+        const range = getPeriodRange(
+      selectedPeriod,
+      customStart,
+      customEnd
+    );
+
+    // Load sales made during the selected period
+    const { data: salesData, error: salesError } = await supabase
+      .from("sales")
+      .select(
+        "id, sale_number, sold_at, currency, subtotal_minor, discount_minor, tax_minor, total_minor, amount_paid_minor"
+      )
+      .eq("business_id", businessId)
+      .gte("sold_at", range.start)
+      .lt("sold_at", range.end)
+      .order("sold_at", { ascending: false });
+
+    if (salesError) throw salesError;
+
+    const loadedSales = (salesData || []) as Sale[];
+    setSales(loadedSales);
+
+    // Load sale items for those sales
+    if (loadedSales.length > 0) {
+      const saleIds = loadedSales.map((sale) => sale.id);
+
+      const { data: itemsData, error: itemsError } = await supabase
+        .from("sale_items")
+        .select(
+          "id, sale_id, product_id, description, quantity, unit_price_minor, line_total_minor, cost_price_minor"
+        )
+        .eq("business_id", businessId)
+        .in("sale_id", saleIds);
+
+      if (itemsError) throw itemsError;
+
+      setSaleItems((itemsData || []) as SaleItem[]);
+    } else {
+      setSaleItems([]);
+    }
+
+    // Load additional payments received during this period.
+    // These may belong to sales made in earlier periods.
+    const { data: paymentsData, error: paymentsError } = await supabase
+      .from("customer_payments")
+      .select("id, sale_id, amount_minor, received_at")
+      .eq("business_id", businessId)
+      .gte("received_at", range.start)
+      .lt("received_at", range.end);
+
+    if (paymentsError) throw paymentsError;
+
+    setCustomerPayments((paymentsData || []) as CustomerPayment[]);
+    const { data: expensesData, error: expensesError } = await supabase
+  .from("expenses")
+  .select(
+    "id, category, description, amount_minor, currency, payment_method, spent_at"
+  )
+  .eq("business_id", businessId)
+  .gte("spent_at", range.start)
+  .lt("spent_at", range.end)
+  .order("spent_at", { ascending: false });
+
+if (expensesError) throw expensesError;
+
+setExpenses((expensesData || []) as Expense[]);
+  } catch (err) {
+    setSales([]);
+    setSaleItems([]);
+    setCustomerPayments([]);
+    setExpenses([]);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Could not load report data."
+    );
+  } finally {
+    setReportLoading(false);
+  }
+}
+
+  const [business, setBusiness] = useState<Business | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [period, setPeriod] = useState("month");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [saleItems, setSaleItems] = useState<SaleItem[]>([]);
+  const [customerPayments, setCustomerPayments] = useState<CustomerPayment[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+
+const [reportLoading, setReportLoading] = useState(false);
+  const totalSalesValue = sales.reduce(
+  (sum, sale) => sum + Number(sale.total_minor),
+  0
+);
+
+const netSales = sales.reduce(
+  (sum, sale) =>
+    sum +
+    Number(sale.subtotal_minor) -
+    Number(sale.discount_minor),
+  0
+);
+
+const totalCollected =
+  sales.reduce(
+    (sum, sale) => sum + Number(sale.amount_paid_minor),
+    0
+  ) +
+  customerPayments.reduce(
+    (sum, payment) => sum + Number(payment.amount_minor),
+    0
+  );
+
+const totalCost = saleItems.reduce(
+  (sum, item) =>
+    sum +
+    Number(item.quantity) * Number(item.cost_price_minor),
+  0
+);
+
+const grossProfit = netSales - totalCost;
+const totalExpenses = expenses.reduce(
+  (sum, expense) =>
+    sum + Number(expense.amount_minor),
+  0
+);
+
+const netProfit = grossProfit - totalExpenses;
+const profitabilityTrend = (() => {
+  const grouped: Record<
+    string,
+    {
+      date: string;
+      sales: number;
+      cost: number;
+      expenses: number;
+    }
+  > = {};
+
+  sales.forEach((sale) => {
+    const date = new Date(sale.sold_at)
+      .toISOString()
+      .slice(0, 10);
+
+    if (!grouped[date]) {
+      grouped[date] = {
+        date,
+        sales: 0,
+        cost: 0,
+        expenses: 0,
+      };
+    }
+
+    grouped[date].sales +=
+      Number(sale.subtotal_minor) -
+      Number(sale.discount_minor);
+  });
+
+  const saleDates: Record<string, string> = {};
+
+  sales.forEach((sale) => {
+    saleDates[sale.id] = new Date(sale.sold_at)
+      .toISOString()
+      .slice(0, 10);
+  });
+
+  saleItems.forEach((item) => {
+    const date = saleDates[item.sale_id];
+
+    if (!date || !grouped[date]) return;
+
+    grouped[date].cost +=
+      Number(item.quantity) * Number(item.cost_price_minor);
+  });
+
+  expenses.forEach((expense) => {
+    const date = new Date(expense.spent_at)
+      .toISOString()
+      .slice(0, 10);
+
+    if (!grouped[date]) {
+      grouped[date] = {
+        date,
+        sales: 0,
+        cost: 0,
+        expenses: 0,
+      };
+    }
+
+    grouped[date].expenses += Number(expense.amount_minor);
+  });
+
+  return Object.values(grouped)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((item) => ({
+      ...item,
+      netProfit: item.sales - item.cost - item.expenses,
+    }));
+})();
+const expensesByCategory = Object.values(
+  expenses.reduce((groups, expense) => {
+    const category = expense.category;
+
+    if (!groups[category]) {
+      groups[category] = {
+        category,
+        amount: 0,
+      };
+    }
+
+    groups[category].amount += Number(expense.amount_minor);
+
+    return groups;
+  }, {} as Record<string, { category: string; amount: number }>)
+).sort((a, b) => b.amount - a.amount);
+const grossProfitMargin =
+  netSales > 0
+    ? (grossProfit / netSales) * 100
+    : 0;
+const bestSellingProducts = Object.values(
+  saleItems.reduce((groups, item) => {
+    const key = item.product_id || item.description;
+
+    if (!groups[key]) {
+      groups[key] = {
+        name: item.description,
+        quantity: 0,
+        sales: 0,
+        cost: 0,
+      };
+    }
+
+    groups[key].quantity += Number(item.quantity);
+    groups[key].sales += Number(item.line_total_minor);
+    groups[key].cost +=
+      Number(item.quantity) * Number(item.cost_price_minor);
+
+    return groups;
+  }, {} as Record<
+    string,
+    {
+      name: string;
+      quantity: number;
+      sales: number;
+      cost: number;
+    }
+  >)
+).sort((a, b) => b.quantity - a.quantity);
+const productProfitability = Object.values(
+  saleItems.reduce((groups, item) => {
+    const key = item.product_id || item.description;
+
+    const relatedSale = sales.find(
+      (sale) => sale.id === item.sale_id
+    );
+
+    const saleSubtotal = Number(
+      relatedSale?.subtotal_minor || 0
+    );
+
+    const saleDiscount = Number(
+      relatedSale?.discount_minor || 0
+    );
+
+    const allocatedDiscount =
+      saleSubtotal > 0
+        ? saleDiscount *
+          (Number(item.line_total_minor) / saleSubtotal)
+        : 0;
+
+    const netProductSales =
+      Number(item.line_total_minor) - allocatedDiscount;
+
+    const productCost =
+      Number(item.quantity) * Number(item.cost_price_minor);
+
+    if (!groups[key]) {
+      groups[key] = {
+        name: item.description,
+        quantity: 0,
+        sales: 0,
+        cost: 0,
+        profit: 0,
+        margin: 0,
+      };
+    }
+
+    groups[key].quantity += Number(item.quantity);
+    groups[key].sales += netProductSales;
+    groups[key].cost += productCost;
+    groups[key].profit += netProductSales - productCost;
+
+    return groups;
+  }, {} as Record<
+    string,
+    {
+      name: string;
+      quantity: number;
+      sales: number;
+      cost: number;
+      profit: number;
+      margin: number;
+    }
+  >)
+).map((product) => ({
+  ...product,
+  margin:
+    product.sales > 0
+      ? (product.profit / product.sales) * 100
+      : 0,
+})).sort((a, b) => b.profit - a.profit);
+const lowestProfitProducts = [...productProfitability]
+  .sort((a, b) => a.profit - b.profit)
+  .slice(0, 5);
+function exportCSV() {
+  const rows = [
+    ["BIZPILOT SALES REPORT"],
+    ["Business", business?.name || ""],
+    ["Period", period],
+    [],
+    ["Financial Summary"],
+    ["Total Sales", totalSalesValue / 100],
+    ["Net Sales", netSales / 100],
+    ["Money Collected", totalCollected / 100],
+    ["Cost of Goods Sold", totalCost / 100],
+    ["Gross Profit", grossProfit / 100],
+    ["Total Business Expenses", totalExpenses / 100],
+    ["Net Profit After Expenses", netProfit / 100],
+    [],
+    ["Expenses by Category"],
+    ["Category", "Amount"],
+    ...Array.from(new Set(expenses.map((expense) => expense.category))).map(
+      (category) => [
+        category,
+        expenses
+          .filter((expense) => expense.category === category)
+          .reduce((sum, expense) => sum + Number(expense.amount_minor), 0) / 100,
+      ]
+    ),
+    [],
+    ["Best-Selling Products"],
+    ["Product", "Quantity Sold", "Sales Value", "Cost"],
+    ...bestSellingProducts.map((product) => [
+      product.name,
+      product.quantity,
+      product.sales / 100,
+      product.cost / 100,
+    ]),
+  ];
+
+  const csvContent = rows
+    .map((row) =>
+      row
+        .map((value) =>
+          `"${String(value ?? "").replace(/"/g, '""')}"`
+        )
+        .join(",")
+    )
+    .join("\n");
+
+  const blob = new Blob([csvContent], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `bizpilot-sales-report-${period}.csv`;
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+function printReport() {
+  window.print();
+}
+
+  useEffect(() => {
+    loadBusiness();
+  }, []);
+
+  async function loadBusiness() {
+    try {
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("Please sign in to view reports.");
+      }
+
+      const { data: membership, error: membershipError } =
+        await supabase
+          .from("business_members")
+          .select("business_id")
+          .eq("user_id", user.id)
+          .limit(1)
+          .single();
+
+      if (membershipError || !membership) {
+        throw new Error("No business membership found.");
+      }
+
+      const { data: businessData, error: businessError } =
+        await supabase
+          .from("businesses")
+          .select("id, name, base_currency")
+          .eq("id", membership.business_id)
+          .single();
+
+      if (businessError || !businessData) {
+        throw new Error("Could not load business information.");
+      }
+
+      setBusiness(businessData);
+      await loadReportData(businessData.id, period);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
+    <style jsx global>{`
+  @media print {
+    body {
+      background: white !important;
+    }
+
+    main {
+      background: white !important;
+      padding: 0 !important;
+    }
+
+    button,
+    select,
+    input {
+      display: none !important;
+    }
+
+    .bg-white {
+      background: white !important;
+      box-shadow: none !important;
+    }
+
+    section,
+    table,
+    tr {
+      break-inside: avoid;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: black !important;
+    }
+
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+  }
+`}</style>
+      <div className="max-w-7xl mx-auto">
+        <header className="mb-8">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm text-emerald-600 font-semibold">
+              BIZPILOT / REPORTS
+            </p>
+
+            <Link
+              href="/"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-[#142544] hover:bg-emerald-50 hover:border-emerald-400 transition whitespace-nowrap"
+            >
+              ← Back to Dashboard
+            </Link>
+          </div>
+
+          <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
+            Sales Reports
+          </h1>
+
+          <p className="text-gray-500 mt-2">
+            {business?.name || "Your business"}
+          </p>
+        </header>
+
+        {loading && (
+          <p className="text-gray-500">Loading reports...</p>
+        )}
+
+        {error && (
+          <div className="bg-red-50 text-red-700 p-4 rounded-lg">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && business && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-xl border p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold">
+                  Sales overview
+                </h2>
+
+                <p className="text-gray-500 mt-1">
+                  Choose a reporting period.
+                </p>
+              </div>
+
+              <select
+                value={period}
+                onChange={(e) => {
+                  const selected = e.target.value;
+                  setPeriod(selected);
+
+                  if (selected !== "custom") {
+                    loadReportData(business.id, selected);
+                  }
+                }}
+                className="border rounded-lg px-4 py-2"
+              >
+                <option value="day">Today</option>
+                <option value="week">This week</option>
+                <option value="month">This month</option>
+                <option value="custom">Custom date range</option>
+              </select>
+              {period === "custom" && (
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div>
+                  <label className="block text-sm text-gray-600 mb-1">
+                    Start date
+                  </label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="border rounded-lg px-3 py-2"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm text-gray-600 mb-1">
+                    End date
+                  </label>
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="border rounded-lg px-3 py-2"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!startDate || !endDate) {
+                      alert("Please select both dates.");
+                      return;
+                    }
+
+                    if (startDate > endDate) {
+                      alert("Start date cannot be after end date.");
+                      return;
+                    }
+
+                    loadReportData(business.id, "custom", startDate, endDate);
+                  }}
+                  disabled={reportLoading}
+                  className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 self-end"
+                >
+                  Apply dates
+                </button>
+              </div>
+            )}
+              <button
+                type="button"
+                onClick={exportCSV}
+                disabled={reportLoading}
+                className="bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 disabled:opacity-50"
+              >
+                Export CSV
+              </button>
+              <button
+              type="button"
+              onClick={printReport}
+              disabled={reportLoading}
+              className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            >
+              Download PDF
+            </button>
+            </div>
+          </div>
+            {reportLoading ? (
+    <p className="text-gray-500">Loading report data...</p>
+  ) : (
+
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Total sales</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {formatReportMoney(totalSalesValue, business.base_currency)}
+          </h3>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Net sales (excluding tax)</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {formatReportMoney(netSales, business.base_currency)}
+          </h3>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Money collected</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {formatReportMoney(totalCollected, business.base_currency)}
+          </h3>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Cost of goods sold</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {formatReportMoney(totalCost, business.base_currency)}
+          </h3>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Gross profit</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {formatReportMoney(grossProfit, business.base_currency)}
+          </h3>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Gross profit margin</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {grossProfitMargin.toFixed(2)}%
+          </h3>
+          <p className="text-xs text-gray-500 mt-2">
+            Profit as a percentage of net sales
+          </p>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Total business expenses</p>
+          <h3 className="text-2xl font-bold mt-2 text-red-600">
+            {formatReportMoney(totalExpenses, business.base_currency)}
+          </h3>
+        </div>
+
+        <div className="bg-white border rounded-xl p-5">
+          <p className="text-sm text-gray-500">Net profit after expenses</p>
+          <h3 className="text-2xl font-bold mt-2">
+            {formatReportMoney(netProfit, business.base_currency)}
+          </h3>
+          <p className="text-xs text-gray-500 mt-2">
+            Gross profit minus business expenses
+          </p>
+        </div>
+      </section>
+
+  )}
+    {!reportLoading && (
+  <div className="space-y-6">
+    <div className="bg-white border rounded-xl p-6">
+      <h2 className="text-xl font-semibold mb-4">
+        Best-selling products
+      </h2>
+
+      {bestSellingProducts.length === 0 ? (
+        <p className="text-gray-500">
+          No product sales found for this period.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-gray-50 text-gray-600">
+              <tr>
+                <th className="p-3">Product</th>
+                <th className="p-3">Quantity sold</th>
+                <th className="p-3">Sales value</th>
+                <th className="p-3">Cost</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {bestSellingProducts.map((product, index) => (
+                <tr key={index} className="border-t">
+                  <td className="p-3 font-medium">
+                    {product.name}
+                  </td>
+
+                  <td className="p-3">
+                    {product.quantity}
+                  </td>
+
+                  <td className="p-3">
+                    {formatReportMoney(
+                      product.sales,
+                      business.base_currency
+                    )}
+                  </td>
+
+                  <td className="p-3">
+                    {formatReportMoney(
+                      product.cost,
+                      business.base_currency
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+        </table>
+        </div>
+      )}
+    </div>
+    <div className="bg-white border rounded-xl p-6">
+      <h2 className="text-xl font-semibold mb-4">
+        Expenses by Category
+      </h2>
+
+        {expensesByCategory.length === 0 ? (
+        <p className="text-gray-500">
+        No expenses found for this period.
+        </p>
+  ) : (
+    <div className="space-y-4">
+      {expensesByCategory.map((item) => {
+        const percentage =
+          totalExpenses > 0
+            ? (item.amount / totalExpenses) * 100
+            : 0;
+
+        return (
+          <div key={item.category}>
+            <div className="flex justify-between text-sm mb-1">
+              <span className="font-medium text-gray-700">
+                {item.category}
+              </span>
+
+              <span className="text-gray-600">
+                {formatReportMoney(item.amount, business?.base_currency || "KES")}
+                {" "}({percentage.toFixed(1)}%)
+              </span>
+            </div>
+
+            <div className="w-full bg-gray-100 rounded-full h-3">
+              <div
+                className="bg-blue-600 h-3 rounded-full"
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+    </div>
+    <div className="bg-white border rounded-xl p-6">
+  <h2 className="text-xl font-semibold mb-4">
+    Profitability Trend
+  </h2>
+
+  {profitabilityTrend.length === 0 ? (
+    <p className="text-gray-500">
+      No sales or expenses found for this period.
+    </p>
+  ) : (
+    <div className="space-y-6">
+      {(() => {
+        const maxValue = Math.max(
+          1,
+          ...profitabilityTrend.flatMap((item) => [
+            item.sales,
+            item.cost,
+            item.expenses,
+            Math.abs(item.netProfit),
+          ])
+        );
+
+        return profitabilityTrend.map((item) => (
+          <div key={item.date} className="border-b pb-4">
+            <h3 className="font-semibold text-gray-700 mb-3">
+              {new Date(item.date + "T00:00:00").toLocaleDateString(
+                "en-KE",
+                {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                }
+              )}
+            </h3>
+
+            <div className="space-y-3">
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Sales</span>
+                  <span>
+                    {formatReportMoney(item.sales, business.base_currency)}
+                  </span>
+                </div>
+                <div className="bg-gray-100 rounded-full h-3">
+                  <div
+                    className="bg-blue-600 h-3 rounded-full"
+                    style={{
+                      width: `${(item.sales / maxValue) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Cost of Goods Sold */}
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Cost of Goods Sold (COGS)</span>
+                  <span>
+                    {formatReportMoney(item.cost, business.base_currency)}
+                  </span>
+                </div>
+
+                <div className="bg-gray-100 rounded-full h-3">
+                  <div
+                    className="bg-purple-600 h-3 rounded-full"
+                    style={{
+                      width: `${(item.cost / maxValue) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Business Expenses */}
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Expenses</span>
+                  <span>
+                    {formatReportMoney(item.expenses, business.base_currency)}
+                  </span>
+                </div>
+
+                <div className="bg-gray-100 rounded-full h-3">
+                  <div
+                    className="bg-amber-500 h-3 rounded-full"
+                    style={{
+                      width: `${(item.expenses / maxValue) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Net Profit</span>
+                  <span className={item.netProfit < 0 ? "text-red-600" : "text-green-600"}>
+                    {formatReportMoney(item.netProfit, business.base_currency)}
+                  </span>
+                </div>
+                <div className="bg-gray-100 rounded-full h-3">
+                  <div
+                    className={`h-3 rounded-full ${
+                      item.netProfit < 0 ? "bg-red-500" : "bg-green-600"
+                    }`}
+                    style={{
+                      width: `${(Math.abs(item.netProfit) / maxValue) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ));
+      })()}
+    </div>
+  )}
+</div>
+  </div>
+)}
+src/**/*.tsx
+
+  {!reportLoading && (
+  <div className="bg-white border rounded-xl p-6">
+    <h2 className="text-xl font-semibold mb-2">
+      Product profitability
+    </h2>
+
+    <p className="text-sm text-gray-500 mb-4">
+      Products ranked by gross profit after allocated discounts.
+    </p>
+
+    {productProfitability.length === 0 ? (
+      <p className="text-gray-500">
+        No product profitability data available for this period.
+      </p>
+    ) : (
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-gray-50 text-gray-600">
+            <tr>
+              <th className="p-3">Product</th>
+              <th className="p-3">Quantity</th>
+              <th className="p-3">Net sales</th>
+              <th className="p-3">Cost</th>
+              <th className="p-3">Gross profit</th>
+              <th className="p-3">Margin</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {productProfitability.map((product, index) => (
+              <tr key={index} className="border-t">
+                <td className="p-3 font-medium">
+                  {product.name}
+                </td>
+
+                <td className="p-3">
+                  {product.quantity}
+                </td>
+
+                <td className="p-3">
+                  {formatReportMoney(
+                    product.sales,
+                    business.base_currency
+                  )}
+                </td>
+
+                <td className="p-3">
+                  {formatReportMoney(
+                    product.cost,
+                    business.base_currency
+                  )}
+                </td>
+
+                <td className="p-3 font-semibold">
+                  {formatReportMoney(
+                    product.profit,
+                    business.base_currency
+                  )}
+                </td>
+
+                <td className="p-3">
+                  {product.margin.toFixed(2)}%
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+)}
+{!reportLoading && lowestProfitProducts.length > 0 && (
+  <div className="bg-white border rounded-xl p-6">
+    <h2 className="text-xl font-semibold mb-2">
+      Lowest-profit products
+    </h2>
+
+    <p className="text-sm text-gray-500 mb-4">
+      Products ranked from lowest to highest gross profit.
+    </p>
+
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm text-left">
+        <thead className="bg-gray-50 text-gray-600">
+          <tr>
+            <th className="p-3">Product</th>
+            <th className="p-3">Gross profit</th>
+            <th className="p-3">Margin</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {lowestProfitProducts.map((product, index) => (
+            <tr key={index} className="border-t">
+              <td className="p-3 font-medium">
+                {product.name}
+              </td>
+
+              <td className="p-3">
+                {formatReportMoney(
+                  product.profit,
+                  business.base_currency
+                )}
+              </td>
+
+              <td className="p-3">
+                {product.margin.toFixed(2)}%
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+)}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
