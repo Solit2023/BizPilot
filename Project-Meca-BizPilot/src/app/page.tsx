@@ -162,8 +162,13 @@ export default function Home() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      if (userError || !user) {
-        setDashboardError("Please sign in to view your business.");
+      if (!user) {
+        window.location.replace("/login");
+        return;
+      }
+
+      if (userError) {
+        setDashboardError("Unable to verify your sign-in. Please try again.");
         return;
       }
 
@@ -171,10 +176,15 @@ export default function Home() {
         .from("business_members")
         .select("business_id")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
 
-      if (membershipError || !membership) {
-        setDashboardError("Could not find your business workspace.");
+      if (membershipError) {
+        setDashboardError("Unable to load your business workspace.");
+        return;
+      }
+
+      if (!membership) {
+        window.location.replace("/onboarding");
         return;
       }
 
