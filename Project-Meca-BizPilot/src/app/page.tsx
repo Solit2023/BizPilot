@@ -600,7 +600,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
             </div>
           </aside>              
               <main className="min-w-0 flex-1 px-5 pb-5 pt-2 md:px-9 md:pb-9 md:pt-2 transition-all duration-300">
-                <div className="mb-5">
+                <div className="fixed left-5 top-4 z-[60] md:static md:z-auto md:mb-5">
                 <button
                   type="button"
                   onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
