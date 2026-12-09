@@ -520,56 +520,58 @@ const financialBreakdown = financialCurrencies.map((currency) => {
   return <div className="min-h-screen md:flex">
 
         <aside
-          className={`flex min-h-screen flex-shrink-0 flex-col bg-[#0b1730] p-4 text-white transition-all duration-300 ${
-            sidebarCollapsed ? "hidden" : "w-64"
-          }`}
-        >
-          <div className="mb-8">
-            <div className="text-2xl font-bold tracking-tight">
-              Biz<span className="text-emerald-400">Pilot</span>
-            </div>
-            <div className="mt-1 text-xs text-slate-400">PROJECT MECA</div>
-          </div>
+            className={`flex min-h-screen flex-shrink-0 flex-col bg-[#0b1730] p-4 text-white transition-all duration-300 ${
+              sidebarCollapsed
+                ? "hidden"
+                : "fixed inset-y-0 left-0 z-50 h-screen w-64 md:static md:min-h-screen md:h-auto"
+            }`}
 
-          <div className="mb-3 flex items-center gap-3 px-2 text-xs uppercase tracking-widest text-slate-400">
-            <LayoutDashboard size={20} />
-            {!sidebarCollapsed && <span>Workspace</span>}
-          </div>
+            >
+              <div className="mb-8">
+                <div className="text-2xl font-bold tracking-tight">
+                  Biz<span className="text-emerald-400">Pilot</span>
+                </div>
+                <div className="mt-1 text-xs text-slate-400">PROJECT MECA</div>
+              </div>
 
-          <nav className="flex flex-col gap-2 text-sm">
-            {[
-              { name: "Overview", href: "/", icon: LayoutDashboard },
-              { name: "Sales", href: "/sales", icon: ShoppingCart },
-              { name: "Expenses", href: "/expenses", icon: Receipt },
-              { name: "Inventory", href: "/inventory", icon: Package },
-              { name: "Customers", href: "/customers", icon: Users },
-              { name: "Invoices", href: "/invoices", icon: FileText },
-              { name: "Suppliers", href: "/suppliers", icon: Truck },
-              { name: "Purchases", href: "/purchases", icon: ShoppingBag },
-              { name: "Reports", href: "/reports", icon: BarChart3 },
-              { name: "Cash Flow", href: "/cashflow", icon: Wallet },
-              { name: "Settings", href: "/settings", icon: Settings },
-            ].map((item, index) => {
-              const Icon = item.icon as LucideIcon;
+              <div className="mb-3 flex items-center gap-3 px-2 text-xs uppercase tracking-widest text-slate-400">
+                <LayoutDashboard size={20} />
+                {!sidebarCollapsed && <span>Workspace</span>}
+              </div>
+              <nav className="flex flex-col gap-2 text-sm">
+                {[
+                  { name: "Overview", href: "/", icon: LayoutDashboard },
+                  { name: "Sales", href: "/sales", icon: ShoppingCart },
+                  { name: "Expenses", href: "/expenses", icon: Receipt },
+                  { name: "Inventory", href: "/inventory", icon: Package },
+                  { name: "Customers", href: "/customers", icon: Users },
+                  { name: "Invoices", href: "/invoices", icon: FileText },
+                  { name: "Suppliers", href: "/suppliers", icon: Truck },
+                  { name: "Purchases", href: "/purchases", icon: ShoppingBag },
+                  { name: "Reports", href: "/reports", icon: BarChart3 },
+                  { name: "Cash Flow", href: "/cashflow", icon: Wallet },
+                  { name: "Settings", href: "/settings", icon: Settings },
+                ].map((item, index) => {
+                  const Icon = item.icon as LucideIcon;
 
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  style={{ animationDelay: `${index * 65}ms` }}
-                  title={sidebarCollapsed ? item.name : ""}
-                  className={`workspace-slide-in flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#142544] hover:text-emerald-300 ${
-                    item.name === "Overview"
-                      ? "bg-[#1b3153] text-emerald-300"
-                      : "text-slate-300"
-                  } ${sidebarCollapsed ? "justify-center" : ""}`}
-                >
-                  <Icon size={20} className="flex-shrink-0" />
-                  {!sidebarCollapsed && <span>{item.name}</span>}
-                </Link>
-              );
-            })}
-          </nav>
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      style={{ animationDelay: `${index * 65}ms` }}
+                      title={sidebarCollapsed ? item.name : ""}
+                      className={`workspace-slide-in flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#142544] hover:text-emerald-300 ${
+                        item.name === "Overview"
+                          ? "bg-[#1b3153] text-emerald-300"
+                          : "text-slate-300"
+                      } ${sidebarCollapsed ? "justify-center" : ""}`}
+                    >
+                      <Icon size={20} className="flex-shrink-0" />
+                      {!sidebarCollapsed && <span>{item.name}</span>}
+                    </Link>
+                  );
+                })}
+              </nav>
             {!sidebarCollapsed && (
               <div className="mt-10 rounded-xl border border-slate-700 p-3 text-xs text-slate-400">
                 Business workspace
