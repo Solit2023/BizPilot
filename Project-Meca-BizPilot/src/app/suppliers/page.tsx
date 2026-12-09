@@ -602,40 +602,61 @@ const fullyPaidSuppliers = supplierBalances.filter(
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-6xl space-y-6">        
+          <header className="rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-50 to-cyan-50 p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold tracking-wider text-teal-600">
+                  BIZPILOT / SUPPLIERS
+                </p>
 
-        <div>
-          <a href="/" className="text-sm text-blue-600 hover:underline">
-            ← Back to Dashboard
-          </a>
-          <h1 className="mt-3 text-3xl font-bold text-gray-900">
-            Supplier Management
-          </h1>
-          <p className="mt-1 text-gray-500">
-            Manage your suppliers and their contact information.
-          </p>
-        </div>
+                <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
+                  Supplier Management
+                </h1>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Total Suppliers</p>
-            <p className="mt-2 text-2xl font-bold">{suppliers.length}</p>
-          </div>
+                <p className="mt-2 text-gray-500">
+                  Manage your suppliers and their contact information.
+                </p>
+              </div>
 
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Active Suppliers</p>
-            <p className="mt-2 text-2xl font-bold text-green-600">
-              {activeCount}
-            </p>
-          </div>
+              <a
+                href="/"
+                className="rounded-xl border border-teal-200 bg-white px-5 py-2.5 text-sm font-semibold text-teal-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-600 hover:text-white hover:shadow-md"
+              >
+                ← Back to Dashboard
+              </a>
+            </div>
+          </header>        
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Inactive Suppliers</p>
-            <p className="mt-2 text-2xl font-bold text-gray-500">
-              {suppliers.length - activeCount}
-            </p>
-          </div>
-        </div>
+              <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
+                <p className="text-sm font-semibold text-teal-700">
+                  Total Suppliers
+                </p>
+                <p className="mt-3 text-3xl font-bold text-[#0B1730]">
+                  {suppliers.length}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+                <p className="text-sm font-semibold text-emerald-700">
+                  Active Suppliers
+                </p>
+                <p className="mt-3 text-3xl font-bold text-emerald-800">
+                  {activeCount}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-slate-300">
+                <p className="text-sm font-semibold text-slate-600">
+                  Inactive Suppliers
+                </p>
+                <p className="mt-3 text-3xl font-bold text-slate-700">
+                  {suppliers.length - activeCount}
+                </p>
+              </div>
+
+            </div>
 
                 <section className="rounded-xl border bg-white p-6">
           <div className="mb-5">

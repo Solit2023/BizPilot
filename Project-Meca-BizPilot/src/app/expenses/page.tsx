@@ -286,28 +286,31 @@ export default function ExpensesPage() {
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-8">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-emerald-600 font-semibold">
-              BIZPILOT / EXPENSES
-            </p>
+        <header className="mb-8 rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold tracking-wider text-amber-600">
+                BIZPILOT / EXPENSES
+              </p>
+
+              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
+                Business Expenses
+              </h1>
+
+              <p className="mt-2 text-gray-500">
+                {business?.name || "Your business"}
+              </p>
+            </div>
 
             <Link
               href="/"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-[#142544] hover:bg-emerald-50 hover:border-emerald-400 transition whitespace-nowrap"
+              className="whitespace-nowrap rounded-xl border border-amber-200 bg-white px-5 py-2.5 text-sm font-semibold text-amber-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-600 hover:text-white hover:shadow-md"
             >
               ← Back to Dashboard
             </Link>
           </div>
-
-          <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
-            Business Expenses
-          </h1>
-
-          <p className="text-gray-500 mt-2">
-            {business?.name || "Your business"}
-          </p>
         </header>
+
 
         {loading && (
           <p className="text-gray-500">Loading expenses...</p>
@@ -320,20 +323,22 @@ export default function ExpensesPage() {
         )}
 
       {!loading && !error && business && (
-src/**/*.tsx
+
       <div className="space-y-6">
        <div className="bg-white rounded-xl border p-6">
         <h2 className="text-xl font-semibold mb-6">
           Record a Business Expense
         </h2>
 
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-white rounded-xl border p-6">
-            <p className="text-sm text-gray-500">
+
+          <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+            <p className="text-sm font-semibold text-rose-700">
               Total Recorded Expenses
             </p>
 
-            <h2 className="text-2xl font-bold text-red-600 mt-2">
+            <h2 className="text-2xl font-bold text-rose-700 mt-2">
               {business.base_currency}{" "}
               {(totalExpenses / 100).toLocaleString("en-KE", {
                 minimumFractionDigits: 2,
@@ -346,8 +351,8 @@ src/**/*.tsx
             </p>
           </div>
 
-          <div className="bg-white rounded-xl border p-6">
-            <p className="text-sm text-gray-500">
+          <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
+            <p className="text-sm font-semibold text-orange-700">
               Number of Recorded Expenses
             </p>
 
@@ -359,7 +364,9 @@ src/**/*.tsx
               Latest expense records
             </p>
           </div>
+
         </div>
+
 
         <form
           onSubmit={editingExpenseId ? updateExpense : addExpense}

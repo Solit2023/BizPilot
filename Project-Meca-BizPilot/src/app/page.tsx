@@ -16,6 +16,9 @@ import {
   Wallet,
   Store,
   Settings,
+  Truck,
+  LogOut,
+  ShoppingBag,
 } from "lucide-react";
 
 function getLocalDateKey(date: Date) {
@@ -100,6 +103,13 @@ const modules = [
     description: "Create and track customer invoices",
     href: "/invoices",
   },
+
+  {
+    name: "Suppliers",
+    description: "Manage supplier contacts and balances",
+    href: "/suppliers",
+  },
+
   {
     name: "Reports",
     description: "Daily and monthly summaries",
@@ -127,6 +137,23 @@ export default function Home() {
     const [lowStockProducts, setLowStockProducts] = useState<DashboardProduct[]>([]);
     const supabase = createClient();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+
+    const [signingOut, setSigningOut] = useState(false);
+
+    async function handleSignOut() {
+      setSigningOut(true);
+
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        setDashboardError(error.message);
+        setSigningOut(false);
+        return;
+      }
+
+      window.location.assign("/login");
+    }
+
 
   useEffect(() => {
     async function loadBusiness() {
@@ -207,12 +234,11 @@ export default function Home() {
         }))
       );
 
-            const sevenDaysAgo = new Date();
+     const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
       sevenDaysAgo.setHours(0, 0, 0, 0);
 
-src/**/*.tsx
-        const { data: salesData, error: salesError } = await supabase
+           const { data: salesData, error: salesError } = await supabase
           .from("sales")
           .select("id, sold_at, currency, total_minor, subtotal_minor, discount_minor, tax_minor")
           .eq("business_id", membership.business_id)
@@ -482,9 +508,9 @@ const financialBreakdown = financialCurrencies.map((currency) => {
 });
 
   return <div className="min-h-screen md:flex">
-src/**/*.tsx
+
         <aside
-          className={`flex-shrink-0 bg-[#0b1730] p-4 text-white transition-all duration-300 ${
+          className={`flex min-h-screen flex-shrink-0 flex-col bg-[#0b1730] p-4 text-white transition-all duration-300 ${
             sidebarCollapsed ? "hidden" : "w-64"
           }`}
         >
@@ -508,6 +534,8 @@ src/**/*.tsx
               { name: "Inventory", href: "/inventory", icon: Package },
               { name: "Customers", href: "/customers", icon: Users },
               { name: "Invoices", href: "/invoices", icon: FileText },
+              { name: "Suppliers", href: "/suppliers", icon: Truck },
+              { name: "Purchases", href: "/purchases", icon: ShoppingBag },
               { name: "Reports", href: "/reports", icon: BarChart3 },
               { name: "Cash Flow", href: "/cashflow", icon: Wallet },
               { name: "Settings", href: "/settings", icon: Settings },
@@ -532,19 +560,34 @@ src/**/*.tsx
               );
             })}
           </nav>
+            {!sidebarCollapsed && (
+              <div className="mt-10 rounded-xl border border-slate-700 p-3 text-xs text-slate-400">
+                Business workspace
+                <br />
+                <span className="text-white">
+                  {businessName} · {baseCurrency}
+                </span>
+              </div>
+            
+            )}
 
-          {!sidebarCollapsed && (
-            <div className="mt-10 rounded-xl border border-slate-700 p-3 text-xs text-slate-400">
-              Business workspace
-              <br />
-              <span className="text-white">
-                {businessName} · {baseCurrency}
-              </span>
+            <div className="mt-auto border-t border-slate-700 pt-5">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-300 transition-all duration-200 hover:bg-red-500/10 hover:text-red-200 disabled:opacity-50 ${
+                  sidebarCollapsed ? "justify-center" : ""
+                }`}
+              >
+                <LogOut size={20} />
+                {!sidebarCollapsed && (
+                  <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+                )}
+              </button>
             </div>
-          )}
-        </aside>
-
-              <main className="min-w-0 flex-1 p-5 md:p-9 transition-all duration-300">
+          </aside>              
+              <main className="min-w-0 flex-1 px-5 pb-5 pt-2 md:px-9 md:pb-9 md:pt-2 transition-all duration-300">
                 <div className="mb-5">
                 <button
                   type="button"
@@ -780,6 +823,7 @@ src/**/*.tsx
                     { label: "Add expense", href: "/expenses" },
                     { label: "Add product", href: "/inventory" },
                     { label: "New invoice", href: "/invoices" },
+                    { label: "Manage suppliers", href: "/suppliers" },
                     { label: "Cash Flow", href: "/cashflow" },
                   ].map((action) => (
                     <Link
@@ -795,18 +839,18 @@ src/**/*.tsx
             </div>
 
 
-<div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-  <div className="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h2 className="font-semibold text-[#0b1730]">
-        Financial breakdown
-      </h2>
-      <p className="mt-1 text-xs text-slate-400">
-        Sales, costs and financial results over the last 7 days
-      </p>
-    </div>
-    <span className="text-xs text-slate-400">Last 7 days</span>
-  </div>
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold text-[#0b1730]">
+                    Financial breakdown
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Sales, costs and financial results over the last 7 days
+                  </p>
+                </div>
+                <span className="text-xs text-slate-400">Last 7 days</span>
+              </div>
 
   {financialBreakdown.length === 0 ? (
     <p className="mt-6 text-sm text-slate-500">
@@ -867,34 +911,31 @@ src/**/*.tsx
     </div>
   )}
 </div>
-
-
-
       <section className="mt-8">
-  <h2 className="mb-4 font-semibold text-[#0b1730]">
-    Your business tools
-  </h2>
+        <h2 className="mb-4 font-semibold text-[#0b1730]">
+          Your business tools
+        </h2>
 
-  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-    {modules.map((module) => (
-      <Link
-        key={module.name}
-        href={module.href}
-        className="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-lg"
-      >
-        <div className="font-medium text-[#142544]">
-          {module.name}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {modules.map((module) => (
+            <Link
+              key={module.name}
+              href={module.href}
+              className="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-lg"
+            >
+              <div className="font-medium text-[#142544]">
+                {module.name}
+              </div>
+
+              <p className="mt-1 text-sm text-slate-500">
+                {module.description}
+              </p>
+            </Link>
+          ))}
         </div>
-
-        <p className="mt-1 text-sm text-slate-500">
-          {module.description}
-        </p>
-      </Link>
-    ))}
-  </div>
-</section>
+      </section>
       <footer className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-400">
-  BizPilot · Simple tools. Smarter businesses. · Your business at a glance.
+  BizPilot · Simple tools. Smarter businesses. · Powered by SoliTech.
 </footer>
     </main>
   </div>;

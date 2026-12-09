@@ -29,7 +29,7 @@ export default function OnboardingPage() {
       }
 
 
-const { data: businessId, error: createError } = await supabase.rpc(src/**/*.tsx
+const { data: businessId, error: createError } = await supabase.rpc(
     "create_business_workspace",
   {
     p_name: name.trim(),

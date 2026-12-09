@@ -465,53 +465,62 @@ async function recordSupplierPayment(
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6">        
+        <header className="rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50 p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold tracking-wider text-orange-600">
+                BIZPILOT / PURCHASES
+              </p>
 
-        <div>
-          <a
-            href="/"
-            className="text-sm text-blue-600 hover:underline"
-          >
-            ← Back to Dashboard
-          </a>
+              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
+                Purchase Management
+              </h1>
 
-          <h1 className="mt-3 text-3xl font-bold text-gray-900">
-            Purchase Management
-          </h1>
+              <p className="mt-2 text-gray-500">
+                Record stock purchases and track supplier payments.
+              </p>
+            </div>
 
-          <p className="mt-1 text-gray-500">
-            Record stock purchases and track supplier payments.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">
-              Recent Purchases
-            </p>
-            <p className="mt-2 text-2xl font-bold">
-              {purchases.length}
-            </p>
+            <a
+              href="/"
+              className="rounded-xl border border-orange-200 bg-white px-5 py-2.5 text-sm font-semibold text-orange-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-orange-600 hover:text-white hover:shadow-md"
+            >
+              ← Back to Dashboard
+            </a>
           </div>
+        </header>        
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">
-              Total Purchased (Recent 50)
-            </p>
-            <p className="mt-2 text-2xl font-bold">
-              {formatMoney(totalPurchasesMinor)}
-            </p>
-          </div>
+              <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
+                <p className="text-sm font-semibold text-orange-700">
+                  Recent Purchases
+                </p>
+                <p className="mt-3 text-3xl font-bold text-[#0B1730]">
+                  {purchases.length}
+                </p>
+              </div>
 
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">
-              Outstanding (Recent 50)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-red-600">
-              {formatMoney(totalOutstandingMinor)}
-            </p>
-          </div>
-        </div>
+              <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+                <p className="text-sm font-semibold text-amber-700">
+                  Total Purchased (Recent 50)
+                </p>
+                <p className="mt-3 text-2xl font-bold text-[#0B1730]">
+                  {formatMoney(totalPurchasesMinor)}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+                <p className="text-sm font-semibold text-rose-700">
+                  Outstanding (Recent 50)
+                </p>
+                <p className="mt-3 text-2xl font-bold text-rose-800">
+                  {formatMoney(totalOutstandingMinor)}
+                </p>
+              </div>
+
+            </div>
+
 
 
 {payingPurchaseId && (

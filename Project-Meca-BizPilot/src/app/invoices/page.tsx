@@ -261,7 +261,6 @@ export default function InvoicesPage() {
   } else {
     setSelectedInvoiceItems((data || []) as InvoiceLine[]);
   }
-src/**/*.tsx
   const { data: paymentData, error: paymentError } = await supabase
   .from("invoice_payments")
   .select(
@@ -897,29 +896,29 @@ async function updateInvoiceStatus(
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
+            <header className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50 to-violet-50 p-6 shadow-sm">
+            <div>
+              <p className="text-sm text-purple-600 font-bold tracking-wider">
+                BIZPILOT / INVOICES
+              </p>
 
-        <header className="flex flex-wrap justify-between gap-4 mb-8">
-          <div>
-            <p className="text-sm text-emerald-600 font-semibold">
-              BIZPILOT / INVOICES
-            </p>
+              <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
+                Invoice Management
+              </h1>
 
-            <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
-              Invoice Management
-            </h1>
+              <p className="text-gray-500 mt-2">
+                {business?.name || "Your business"}
+              </p>
+            </div>
 
-            <p className="text-gray-500 mt-2">
-              {business?.name || "Your business"}
-            </p>
-          </div>
+            <a
+              href="/"
+              className="h-fit rounded-xl border border-purple-200 bg-white px-5 py-2.5 text-sm font-semibold text-purple-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-purple-600 hover:text-white hover:shadow-md"
+            >
+              ← Back to dashboard
+            </a>
+          </header>
 
-          <a
-            href="/"
-            className="h-fit border rounded-lg px-4 py-2 bg-white text-sm"
-          >
-            Back to dashboard
-          </a>
-        </header>
 
         {error && (
           <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-5">
@@ -932,35 +931,38 @@ async function updateInvoiceStatus(
             {success}
           </div>
         )}
+       
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
 
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">
-              Total invoices
-            </p>
-            <p className="text-3xl font-bold mt-2">
-              {totalInvoices}
-            </p>
-          </div>
+            <div className="rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-purple-300">
+              <p className="text-sm font-semibold text-purple-700">
+                Total invoices
+              </p>
+              <p className="text-3xl font-bold mt-3 text-[#0B1730]">
+                {totalInvoices}
+              </p>
+            </div>
 
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">
-              Paid invoices
-            </p>
-            <p className="text-3xl font-bold mt-2 text-emerald-700">
-              {paidInvoices}
-            </p>
-          </div>
+            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+              <p className="text-sm font-semibold text-emerald-700">
+                Paid invoices
+              </p>
+              <p className="text-3xl font-bold mt-3 text-emerald-800">
+                {paidInvoices}
+              </p>
+            </div>
 
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">
-              Outstanding invoices
-            </p>
-            <p className="text-3xl font-bold mt-2 text-amber-700">
-              {outstandingInvoices}
-            </p>
-          </div>
-        </section>
+            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+              <p className="text-sm font-semibold text-amber-700">
+                Outstanding invoices
+              </p>
+              <p className="text-3xl font-bold mt-3 text-amber-800">
+                {outstandingInvoices}
+              </p>
+            </div>
+
+          </section>
+
 
         <section className="bg-white border rounded-xl p-6 mb-8">
           <h2 className="text-xl font-bold mb-5">

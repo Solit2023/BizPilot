@@ -126,7 +126,6 @@ export default function CashFlowPage() {
 
         setBusiness(businessData);
 
-src/**/*.tsx
         const [
           salesResult,
           paymentsResult,
@@ -211,7 +210,6 @@ src/**/*.tsx
 
   const cashInflows = initialCollections + additionalCollections;
 
-src/**/*.tsx
   const cashOutflows =
     periodExpenses.reduce(
       (sum, expense) => sum + Number(expense.amount_minor || 0),
@@ -394,100 +392,121 @@ src/**/*.tsx
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Cash Flow</h1>
-            <p className="mt-1 text-sm text-gray-500">
-              {business?.name} · Track money received and spent
-            </p>
-          </div>src/**/*.tsx
-        <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            className="rounded-lg border bg-white px-4 py-2"
-          >
-            <option value="today">Today</option>
-            <option value="week">This week</option>
-            <option value="month">This month</option>
-            <option value="custom">Custom Range</option>
-          </select>
+        <header className="mb-8 rounded-2xl border border-cyan-100 bg-gradient-to-r from-cyan-50 to-sky-50 p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold tracking-wider text-cyan-600">
+                BIZPILOT / CASH FLOW
+              </p>
 
-          {period === "custom" && (
-            <>
-              <input
-                type="date"
-                value={startDate}
-                max={endDate || undefined}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="rounded-lg border bg-white px-3 py-2"
-              />
+              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
+                Cash Flow Management
+              </h1>
 
-              <input
-                type="date"
-                value={endDate}
-                min={startDate || undefined}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="rounded-lg border bg-white px-3 py-2"
-              />
-            </>
-          )}
-        </div>
+              <p className="mt-2 text-gray-500">
+                {business?.name} · Track money received and spent
+              </p>
+            </div>
 
-        <button
-          onClick={exportCSV}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-        >
-          Export CSV
-        </button>src/**/*.tsx
-
-        <button
-          onClick={() => window.print()}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Print / Save as PDF
-        </button>
-
-        <Link
-                  href="/"
-                  className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-emerald-400 hover:bg-emerald-50"
+            <Link
+              href="/"
+              className="whitespace-nowrap rounded-xl border border-cyan-200 bg-white px-5 py-2.5 text-sm font-semibold text-cyan-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-600 hover:text-white hover:shadow-md"
+            >
+              ← Back to Dashboard
+            </Link>
+          </div>
+            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <select
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
+                  className="rounded-xl border border-cyan-200 bg-white px-4 py-2.5 text-sm"
                 >
-                  ← Back to Dashboard
-          </Link>
+                  <option value="today">Today</option>
+                  <option value="week">This week</option>
+                  <option value="month">This month</option>
+                  <option value="custom">Custom Range</option>
+                </select>
 
-        </div>
+                {period === "custom" && (
+                  <>
+                    <input
+                      type="date"
+                      value={startDate}
+                      max={endDate || undefined}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="rounded-xl border border-cyan-200 bg-white px-3 py-2.5 text-sm"
+                    />
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Cash Inflows</p>
-            <p className="mt-2 text-2xl font-bold text-green-700">
-              {money(cashInflows)}
-            </p>
+                    <input
+                      type="date"
+                      value={endDate}
+                      min={startDate || undefined}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="rounded-xl border border-cyan-200 bg-white px-3 py-2.5 text-sm"
+                    />
+                  </>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <button
+                  onClick={exportCSV}
+                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
+                >
+                  Export CSV
+                </button>
+
+                <button
+                  onClick={() => window.print()}
+                  className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-blue-700"
+                >
+                  Print / Save as PDF
+                </button>
+              </div>
+            </div>
+        </header>        
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+              <p className="text-sm font-semibold text-emerald-700">
+                Cash Inflows
+              </p>
+              <p className="mt-3 text-2xl font-bold text-emerald-800">
+                {money(cashInflows)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+              <p className="text-sm font-semibold text-rose-700">
+                Cash Outflows
+              </p>
+              <p className="mt-3 text-2xl font-bold text-rose-800">
+                {money(cashOutflows)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
+              <p className="text-sm font-semibold text-cyan-700">
+                Net Cash Flow
+              </p>
+              <p className={`mt-3 text-2xl font-bold ${
+                netCashFlow >= 0 ? "text-emerald-700" : "text-rose-700"
+              }`}>
+                {money(netCashFlow)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+              <p className="text-sm font-semibold text-amber-700">
+                Outstanding Customer Balances
+              </p>
+              <p className="mt-3 text-2xl font-bold text-amber-800">
+                {money(outstandingBalance)}
+              </p>
+            </div>
+
           </div>
 
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Cash Outflows</p>
-            <p className="mt-2 text-2xl font-bold text-red-600">
-              {money(cashOutflows)}
-            </p>
-          </div>
-
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Net Cash Flow</p>
-            <p className={`mt-2 text-2xl font-bold ${
-              netCashFlow >= 0 ? "text-green-700" : "text-red-600"
-            }`}>
-              {money(netCashFlow)}
-            </p>
-          </div>
-
-          <div className="rounded-xl border bg-white p-5">
-            <p className="text-sm text-gray-500">Outstanding Customer Balances</p>
-            <p className="mt-2 text-2xl font-bold text-amber-600">
-              {money(outstandingBalance)}
-            </p>
-          </div>
-        </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <section className="rounded-xl border bg-white p-6">

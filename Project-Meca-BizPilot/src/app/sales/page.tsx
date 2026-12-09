@@ -486,11 +486,10 @@ export default function SalesPage() {
 
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
-
-        <header className="flex flex-wrap justify-between gap-4 mb-8">
+      <div className="max-w-7xl mx-auto">        
+        <header className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-sky-50 p-6 shadow-sm">
           <div>
-            <p className="text-sm text-emerald-600 font-semibold">
+            <p className="text-sm text-blue-600 font-bold tracking-wider">
               BIZPILOT / SALES
             </p>
 
@@ -505,12 +504,11 @@ export default function SalesPage() {
 
           <a
             href="/"
-            className="h-fit border rounded-lg px-4 py-2 bg-white text-sm"
+            className="h-fit rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-600 hover:text-white hover:shadow-md"
           >
-            Back to dashboard
+            ← Back to dashboard
           </a>
         </header>
-
         {error && (
           <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-5">
             {error}
@@ -523,67 +521,64 @@ export default function SalesPage() {
           </div>
         )}
 
+
         <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-8">
 
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">
+          <div className="group rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+            <p className="text-sm font-semibold text-blue-700">
               Recorded sales
             </p>
-
-            <p className="text-3xl font-bold mt-2">
+            <p className="text-3xl font-bold mt-3 text-[#0B1730]">
               {sales.length}
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">
+          <div className="group rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-violet-300">
+            <p className="text-sm font-semibold text-violet-700">
               Sales value (last 30)
             </p>
-
-            <p className="text-2xl font-bold mt-2">
+            <p className="text-2xl font-bold mt-3 text-[#0B1730]">
               {business
                 ? formatMoney(totalSales, business.base_currency)
                 : "—"}
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">
+          <div className="group rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+            <p className="text-sm font-semibold text-amber-700">
               Outstanding balances (last 30)
             </p>
-
-            <p className="text-2xl font-bold mt-2 text-amber-700">
+            <p className="text-2xl font-bold mt-3 text-amber-800">
               {business
                 ? formatMoney(outstandingTotal, business.base_currency)
                 : "—"}
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-5 border">
-  <p className="text-sm text-gray-500">
-    Total collected (last 30)
-  </p>
+          <div className="group rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+            <p className="text-sm font-semibold text-emerald-700">
+              Total collected (last 30)
+            </p>
+            <p className="text-2xl font-bold mt-3 text-emerald-800">
+              {business
+                ? formatMoney(totalCollected, business.base_currency)
+                : "—"}
+            </p>
+          </div>
 
-  <p className="text-2xl font-bold mt-2 text-emerald-700">
-    {business
-      ? formatMoney(totalCollected, business.base_currency)
-      : "—"}
-  </p>
-</div>
-
-<div className="bg-white rounded-xl p-5 border">
-  <p className="text-sm text-gray-500">
-    Collected today
-  </p>
-
-  <p className="text-2xl font-bold mt-2 text-emerald-700">
-    {business
-      ? formatMoney(collectedToday, business.base_currency)
-      : "—"}
-  </p>
-</div>
+          <div className="group rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
+            <p className="text-sm font-semibold text-cyan-700">
+              Collected today
+            </p>
+            <p className="text-2xl font-bold mt-3 text-cyan-800">
+              {business
+                ? formatMoney(collectedToday, business.base_currency)
+                : "—"}
+            </p>
+          </div>
 
         </section>
+
 
         <section className="bg-white border rounded-xl p-6 mb-8">
 

@@ -423,26 +423,29 @@ async function updateProductLevels(
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
-        <header className="flex flex-wrap justify-between gap-4 mb-8">
-          <div>
-            <p className="text-sm text-emerald-600 font-semibold">
-              BIZPILOT / INVENTORY
-            </p>
-            <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
-              Inventory Management
-            </h1>
-            <p className="text-gray-500 mt-2">
-              {business?.name || "Your business"}
-            </p>
-          </div>
+      <header className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-green-50 p-6 shadow-sm">
+        <div>
+          <p className="text-sm text-emerald-600 font-bold tracking-wider">
+            BIZPILOT / INVENTORY
+          </p>
 
-          <a
-            href="/"
-            className="h-fit border rounded-lg px-4 py-2 bg-white text-sm"
-          >
-            Back to dashboard
-          </a>
-        </header>
+          <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
+            Inventory Management
+          </h1>
+
+          <p className="text-gray-500 mt-2">
+            {business?.name || "Your business"}
+          </p>
+        </div>
+
+        <a
+          href="/"
+          className="h-fit rounded-xl border border-emerald-200 bg-white px-5 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:text-white hover:shadow-md"
+        >
+          ← Back to dashboard
+        </a>
+      </header>
+
 
         {error && (
           <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-5">
@@ -456,39 +459,54 @@ async function updateProductLevels(
           </div>
         )}
 
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">Active products</p>
-            <p className="text-3xl font-bold mt-2">{products.length}</p>
-          </div>
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">Low-stock products</p>
-            <p className="text-3xl font-bold mt-2">{lowStock}</p>
-          </div>
-          <div className="bg-white rounded-xl p-5 border">
-            <p className="text-sm text-gray-500">Business currency</p>
-            <p className="text-3xl font-bold mt-2">
-              {business?.base_currency || "—"}
-            </p>
-          </div>
-        </section>
 
-src/**/*.tsx
-<section className="bg-white border rounded-xl p-6 mb-8">
-  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-    <div>
-      <h2 className="text-xl font-bold">Low-stock alerts</h2>
-      <p className="text-sm text-gray-500 mt-1">
-        Products at or below their reorder level.
-      </p>
-    </div>
-    <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-sm font-semibold">
-      {products.filter(
-        (product) =>
-          Number(product.quantity_on_hand) <= Number(product.reorder_level)
-      ).length} alerts
-    </span>
-  </div>
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+
+            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+              <p className="text-sm font-semibold text-emerald-700">
+                Active products
+              </p>
+              <p className="text-3xl font-bold mt-3 text-[#0B1730]">
+                {products.length}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+              <p className="text-sm font-semibold text-amber-700">
+                Low-stock products
+              </p>
+              <p className="text-3xl font-bold mt-3 text-amber-800">
+                {lowStock}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+              <p className="text-sm font-semibold text-blue-700">
+                Business currency
+              </p>
+              <p className="text-3xl font-bold mt-3 text-[#0B1730]">
+                {business?.base_currency || "—"}
+              </p>
+            </div>
+
+          </section>
+
+
+        <section className="bg-white border rounded-xl p-6 mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-xl font-bold">Low-stock alerts</h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Products at or below their reorder level.
+              </p>
+            </div>
+            <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-sm font-semibold">
+              {products.filter(
+                (product) =>
+                  Number(product.quantity_on_hand) <= Number(product.reorder_level)
+              ).length} alerts
+            </span>
+          </div>
 
   {loading ? (
     <p className="text-gray-500">Checking stock levels...</p>

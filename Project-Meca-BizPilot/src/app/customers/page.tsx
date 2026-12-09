@@ -254,7 +254,6 @@ const customerFinancialRows = Object.values(
     setEmail("");
     setNotes("");
   }
-src/**/*.tsx
   async function loadCustomerReports() {
   if (!business) return;
 
@@ -826,24 +825,32 @@ async function viewCustomerHistory(customer: Customer) {
   return (
     <main className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Customer Management
-            </h1>
+        
+          <div className="mb-8 rounded-2xl border border-pink-100 bg-gradient-to-r from-pink-50 to-rose-50 p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold tracking-wider text-pink-600">
+                  BIZPILOT / CUSTOMERS
+                </p>
 
-            <Link
-              href="/"
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:border-emerald-400 transition whitespace-nowrap"
-            >
-              ← Back to Dashboard
-            </Link>
+                <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
+                  Customer Management
+                </h1>
+
+                <p className="mt-2 text-gray-500">
+                  Manage your business customers and their contact information.
+                </p>
+              </div>
+
+              <Link
+                href="/"
+                className="whitespace-nowrap rounded-xl border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-600 hover:text-white hover:shadow-md"
+              >
+                ← Back to Dashboard
+              </Link>
+            </div>
           </div>
 
-          <p className="text-gray-500 mt-2">
-            Manage your business customers and their contact information.
-          </p>
-        </div>
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg mb-5">
@@ -1120,7 +1127,7 @@ async function viewCustomerHistory(customer: Customer) {
                 : "No customers registered yet. Add your first customer above."}
             </p>
           ) : (
-src/**/*.tsx
+
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead>
@@ -1163,7 +1170,7 @@ src/**/*.tsx
                             className="bg-green-50 text-green-700 px-3 py-2 rounded-lg hover:bg-green-100"
                           >
                           View History
-                          </button>src/**/*.tsx
+                          </button>
 
                           <button
                             type="button"
