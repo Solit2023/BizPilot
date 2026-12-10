@@ -601,7 +601,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
             </div>
           </aside>              
               <main className="min-w-0 flex-1 px-5 pb-5 pt-2 md:px-9 md:pb-9 md:pt-2 transition-all duration-300">
-                <div className="fixed left-5 top-4 z-[60] md:static md:z-auto md:mb-5">
+                <div className="fixed right-5 top-4 z-[60] md:static md:z-auto md:mb-5">
                 <button
                   type="button"
                   onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -615,10 +615,10 @@ const financialBreakdown = financialCurrencies.map((currency) => {
 
                 <header className="mb-8 overflow-hidden rounded-2xl bg-[#0b1730] p-6 text-white shadow-lg sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-6">
-                  <div>
-                    <p className="text-sm font-medium uppercase tracking-[0.2em] text-emerald-400">
-                      BizPilot
-                    </p>
+                <div>
+                  <p className="text-sm font-medium uppercase tracking-[0.2em] text-emerald-400">
+                    Welcome {businessName}
+                  </p>
 
                     <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                       Business overview
@@ -629,13 +629,12 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                       performance and daily operations.
                     </p>
                   </div>
-
-                  <div className="rounded-xl border border-white/10 bg-white/10 px-5 py-4 backdrop-blur-sm">
-                    <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/10 backdrop-blur-sm sm:h-auto sm:w-auto sm:block sm:rounded-xl sm:px-5 sm:py-4">
+                   <p className="hidden text-xs font-medium uppercase tracking-wider text-slate-300 sm:block">
                       Base currency
                     </p>
 
-                    <p className="mt-1 text-2xl font-bold text-emerald-400">
+                    <p className="text-[15px] font-bold text-emerald-400 sm:mt-1 sm:text-2xl">
                       {baseCurrency}
                     </p>
                   </div>
