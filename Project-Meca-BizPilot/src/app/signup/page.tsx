@@ -279,7 +279,7 @@ export default function SignupPage() {
           </div>
 
           <p className="mt-6 text-center text-xs text-gray-400">
-            Manage your business. Grow with confidence.
+            Manage your business. Powered by SoliTech
           </p>
 
         </div>
