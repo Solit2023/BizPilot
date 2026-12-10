@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 
 type BusinessProfile = {
   id: string;
@@ -202,7 +203,8 @@ async function handleSignOut() {
   return (
     <main className="min-h-screen bg-slate-50 p-6">
       <div className="mx-auto max-w-4xl">        
-        <header className="mb-8 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-100 to-blue-50 p-6 shadow-sm">
+        <header className="relative mb-8 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-100 to-blue-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-wider text-slate-600">

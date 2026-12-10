@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "../lib/supabase/client";
+import Sidebar from "../components/Sidebar";
 import {
   type LucideIcon,
   Menu,
@@ -518,102 +519,10 @@ const financialBreakdown = financialCurrencies.map((currency) => {
 });
 
   return <div className="min-h-screen md:flex">
-
-        <aside
-          className={`flex min-h-screen flex-shrink-0 flex-col bg-[#0b1730] p-4 pt-20 text-white transition-all duration-300 md:pt-4 ${
-            sidebarCollapsed
-              ? "hidden"
-              : "fixed inset-0 z-50 h-screen w-full overflow-y-auto md:static md:min-h-screen md:h-auto md:w-64"
-          }`}
-
-
-            >
-              <div className="mb-8">
-                <div className="text-2xl font-bold tracking-tight">
-                  Biz<span className="text-emerald-400">Pilot</span>
-                </div>
-                <div className="mt-1 text-xs text-slate-400">PROJECT MECA</div>
-              </div>
-
-              <div className="mb-3 flex items-center gap-3 px-2 text-xs uppercase tracking-widest text-slate-400">
-                <LayoutDashboard size={20} />
-                {!sidebarCollapsed && <span>Workspace</span>}
-              </div>
-              <nav className="flex flex-col gap-2 text-sm">
-                {[
-                  { name: "Overview", href: "/", icon: LayoutDashboard },
-                  { name: "Sales", href: "/sales", icon: ShoppingCart },
-                  { name: "Expenses", href: "/expenses", icon: Receipt },
-                  { name: "Inventory", href: "/inventory", icon: Package },
-                  { name: "Customers", href: "/customers", icon: Users },
-                  { name: "Invoices", href: "/invoices", icon: FileText },
-                  { name: "Suppliers", href: "/suppliers", icon: Truck },
-                  { name: "Purchases", href: "/purchases", icon: ShoppingBag },
-                  { name: "Reports", href: "/reports", icon: BarChart3 },
-                  { name: "Cash Flow", href: "/cashflow", icon: Wallet },
-                  { name: "Settings", href: "/settings", icon: Settings },
-                ].map((item, index) => {
-                  const Icon = item.icon as LucideIcon;
-
-                  return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      style={{ animationDelay: `${index * 65}ms` }}
-                      title={sidebarCollapsed ? item.name : ""}
-                      className={`workspace-slide-in flex items-center gap-3 rounded-lg px-3 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#142544] hover:text-emerald-300 ${
-                        item.name === "Overview"
-                          ? "bg-[#1b3153] text-emerald-300"
-                          : "text-slate-300"
-                      } ${sidebarCollapsed ? "justify-center" : ""}`}
-                    >
-                      <Icon size={20} className="flex-shrink-0" />
-                      {!sidebarCollapsed && <span>{item.name}</span>}
-                    </Link>
-                  );
-                })}
-              </nav>
-            {!sidebarCollapsed && (
-              <div className="mt-10 rounded-xl border border-slate-700 p-3 text-xs text-slate-400">
-                Business workspace
-                <br />
-                <span className="text-white">
-                  {businessName} · {baseCurrency}
-                </span>
-              </div>
-            
-            )}
-
-            <div className="mt-auto border-t border-slate-700 pt-5">
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-300 transition-all duration-200 hover:bg-red-500/10 hover:text-red-200 disabled:opacity-50 ${
-                  sidebarCollapsed ? "justify-center" : ""
-                }`}
-              >
-                <LogOut size={20} />
-                {!sidebarCollapsed && (
-                  <span>{signingOut ? "Signing out..." : "Sign out"}</span>
-                )}
-              </button>
-            </div>
-          </aside>              
+           
               <main className="min-w-0 flex-1 px-5 pb-5 pt-2 md:px-9 md:pb-9 md:pt-2 transition-all duration-300">
-                <div className="fixed right-5 top-4 z-[60] md:static md:z-auto md:mb-5">
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                  aria-label="Toggle workspace"
-                  aria-expanded={!sidebarCollapsed}
-                  className="rounded-lg border border-slate-200 bg-white p-2 text-[#0b1730] shadow-sm transition hover:bg-slate-100"
-                >
-                  <Menu size={24} />
-                </button>
-              </div>
-
-                <header className="mb-8 overflow-hidden rounded-2xl bg-[#0b1730] p-6 text-white shadow-lg sm:p-8">
+                <header className="relative mb-8 overflow-hidden rounded-2xl bg-[#0b1730] p-6 text-white shadow-lg sm:p-8">
+                  <Sidebar dashboard />
                 <div className="flex flex-wrap items-center justify-between gap-6">
                 <div>
                   <p className="text-sm font-medium uppercase tracking-[0.2em] text-emerald-400">
@@ -640,7 +549,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                   </div>
                 </div>
               </header>
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
                   {liveStats.map((s, index) => {
                     const styles = [
                       { icon: "↗", color: "bg-emerald-50 text-emerald-600", accent: "bg-emerald-500" },
@@ -654,22 +563,26 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                     return (
                       <article
                         key={s.label}
-                        className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                        className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
                       >
                         <div className={`absolute left-0 top-0 h-1 w-full ${style.accent}`} />
 
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-medium text-slate-500">{s.label}</p>
-                          <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl font-bold ${style.color}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs sm:text-sm font-medium text-slate-500">
+                            {s.label}
+                          </p>
+                          <div className={`flex h-8 w-8 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl text-lg sm:text-xl font-bold ${style.color}`}>
                             {style.icon}
                           </div>
                         </div>
 
-                        <p className="mt-5 text-2xl font-bold tracking-tight text-[#0b1730]">
+                        <p className="mt-3 sm:mt-5 text-lg sm:text-2xl font-bold tracking-tight text-[#0b1730] break-words">
                           {s.value}
                         </p>
 
-                        <p className="mt-2 text-xs text-slate-400">{s.note}</p>
+                        <p className="mt-2 text-[10px] sm:text-xs text-slate-400">
+                          {s.note}
+                        </p>
                       </article>
                     );
                   })}

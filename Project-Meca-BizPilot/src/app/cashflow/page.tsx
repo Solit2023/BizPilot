@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import Link from "next/link";
+import Sidebar from "../../components/Sidebar";
 
 type Business = {
   id: string;
@@ -392,7 +393,8 @@ export default function CashFlowPage() {
   return (
     <main className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-8 rounded-2xl border border-cyan-100 bg-gradient-to-r from-cyan-50 to-sky-50 p-6 shadow-sm">
+        <header className="relative mb-8 rounded-2xl border border-cyan-100 bg-gradient-to-r from-cyan-50 to-sky-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-wider text-cyan-600">
@@ -415,98 +417,100 @@ export default function CashFlowPage() {
               ← Back to Dashboard
             </Link>
           </div>
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  value={period}
-                  onChange={(e) => setPeriod(e.target.value)}
-                  className="rounded-xl border border-cyan-200 bg-white px-4 py-2.5 text-sm"
-                >
-                  <option value="today">Today</option>
-                  <option value="week">This week</option>
-                  <option value="month">This month</option>
-                  <option value="custom">Custom Range</option>
-                </select>
+           
+          <div className="mt-6 flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
+              <select
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+                className="w-full min-w-0 rounded-xl border border-cyan-200 bg-white px-2 py-2 text-xs sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm"
+              >
+                <option value="today">Today</option>
+                <option value="week">This week</option>
+                <option value="month">This month</option>
+                <option value="custom">Custom Range</option>
+              </select>
 
-                {period === "custom" && (
-                  <>
-                    <input
-                      type="date"
-                      value={startDate}
-                      max={endDate || undefined}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="rounded-xl border border-cyan-200 bg-white px-3 py-2.5 text-sm"
-                    />
+              {period === "custom" && (
+                <>
+                  <input
+                    type="date"
+                    value={startDate}
+                    max={endDate || undefined}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="rounded-xl border border-cyan-200 bg-white px-2 py-2 text-xs sm:px-3 sm:py-2.5 sm:text-sm"
+                  />
 
-                    <input
-                      type="date"
-                      value={endDate}
-                      min={startDate || undefined}
-                      onChange={(e) => setEndDate(e.target.value)}
-                      className="rounded-xl border border-cyan-200 bg-white px-3 py-2.5 text-sm"
-                    />
-                  </>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-end gap-3">
-                <button
-                  onClick={exportCSV}
-                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
-                >
-                  Export CSV
-                </button>
-
-                <button
-                  onClick={() => window.print()}
-                  className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-blue-700"
-                >
-                  Print / Save as PDF
-                </button>
-              </div>
+                  <input
+                    type="date"
+                    value={endDate}
+                    min={startDate || undefined}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="rounded-xl border border-cyan-200 bg-white px-2 py-2 text-xs sm:px-3 sm:py-2.5 sm:text-sm"
+                  />
+                </>
+              )}
             </div>
-        </header>        
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-              <p className="text-sm font-semibold text-emerald-700">
+            <div className="flex shrink-0 items-center justify-end gap-2">
+              <button
+                onClick={exportCSV}
+                className="whitespace-nowrap rounded-xl bg-emerald-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 sm:px-5 sm:py-2.5 sm:text-sm"
+              >
+                Export CSV
+              </button>
+
+              <button
+                onClick={() => window.print()}
+                className="whitespace-nowrap rounded-xl bg-blue-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-blue-700 sm:px-5 sm:py-2.5 sm:text-sm"
+              >
+                Print PDF
+              </button>
+            </div>
+          </div>
+
+        </header>   
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+
+            <div className="rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+              <p className="text-xs sm:text-sm font-semibold text-emerald-700">
                 Cash Inflows
               </p>
-              <p className="mt-3 text-2xl font-bold text-emerald-800">
+              <p className="mt-2 text-base sm:text-xl font-bold text-emerald-800 break-words">
                 {money(cashInflows)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
-              <p className="text-sm font-semibold text-rose-700">
+            <div className="rounded-xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+              <p className="text-xs sm:text-sm font-semibold text-rose-700">
                 Cash Outflows
               </p>
-              <p className="mt-3 text-2xl font-bold text-rose-800">
+              <p className="mt-2 text-base sm:text-xl font-bold text-rose-800 break-words">
                 {money(cashOutflows)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
-              <p className="text-sm font-semibold text-cyan-700">
+            <div className="rounded-xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
+              <p className="text-xs sm:text-sm font-semibold text-cyan-700">
                 Net Cash Flow
               </p>
-              <p className={`mt-3 text-2xl font-bold ${
+              <p className={`mt-2 text-base sm:text-xl font-bold break-words ${
                 netCashFlow >= 0 ? "text-emerald-700" : "text-rose-700"
               }`}>
                 {money(netCashFlow)}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-              <p className="text-sm font-semibold text-amber-700">
+
+            <div className="rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+              <p className="text-xs sm:text-sm font-semibold text-amber-700">
                 Outstanding Customer Balances
               </p>
-              <p className="mt-3 text-2xl font-bold text-amber-800">
+              <p className="mt-2 text-base sm:text-xl font-bold text-amber-800 break-words">
                 {money(outstandingBalance)}
               </p>
             </div>
 
           </div>
-
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <section className="rounded-xl border bg-white p-6">

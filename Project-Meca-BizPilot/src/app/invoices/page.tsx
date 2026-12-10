@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 import jsPDF from "jspdf";
 
 type Business = {
@@ -896,7 +897,8 @@ async function updateInvoiceStatus(
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
-            <header className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50 to-violet-50 p-6 shadow-sm">
+            <header className="relative flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50 to-violet-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
             <div>
               <p className="text-sm text-purple-600 font-bold tracking-wider">
                 BIZPILOT / INVOICES
@@ -934,33 +936,32 @@ async function updateInvoiceStatus(
        
           <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
 
-            <div className="rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-purple-300">
-              <p className="text-sm font-semibold text-purple-700">
-                Total invoices
-              </p>
-              <p className="text-3xl font-bold mt-3 text-[#0B1730]">
-                {totalInvoices}
-              </p>
-            </div>
+          <div className="rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-purple-300">
+            <p className="text-xs sm:text-sm font-semibold text-purple-700">
+              Total invoices
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
+              {totalInvoices}
+            </p>
+          </div>
 
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-              <p className="text-sm font-semibold text-emerald-700">
-                Paid invoices
-              </p>
-              <p className="text-3xl font-bold mt-3 text-emerald-800">
-                {paidInvoices}
-              </p>
-            </div>
+          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+            <p className="text-xs sm:text-sm font-semibold text-emerald-700">
+              Paid invoices
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-emerald-800">
+              {paidInvoices}
+            </p>
+          </div>
 
-            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-              <p className="text-sm font-semibold text-amber-700">
-                Outstanding invoices
-              </p>
-              <p className="text-3xl font-bold mt-3 text-amber-800">
-                {outstandingInvoices}
-              </p>
-            </div>
-
+          <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+            <p className="text-xs sm:text-sm font-semibold text-amber-700">
+              Outstanding invoices
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-amber-800">
+              {outstandingInvoices}
+            </p>
+          </div>
           </section>
 
 

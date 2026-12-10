@@ -3,6 +3,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "../../lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 
 type Supplier = {
   id: string;
@@ -466,7 +467,8 @@ async function recordSupplierPayment(
   return (
     <main className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-7xl space-y-6">        
-        <header className="rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50 p-6 shadow-sm">
+        <header className="relative rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-wider text-orange-600">
@@ -490,35 +492,33 @@ async function recordSupplierPayment(
             </a>
           </div>
         </header>        
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-              <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
-                <p className="text-sm font-semibold text-orange-700">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">              
+              <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
+                <p className="text-xs sm:text-sm font-semibold text-orange-700">
                   Recent Purchases
                 </p>
-                <p className="mt-3 text-3xl font-bold text-[#0B1730]">
+                <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
                   {purchases.length}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-                <p className="text-sm font-semibold text-amber-700">
+              <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+                <p className="text-xs sm:text-sm font-semibold text-amber-700">
                   Total Purchased (Recent 50)
                 </p>
-                <p className="mt-3 text-2xl font-bold text-[#0B1730]">
+                <p className="mt-2 sm:mt-3 text-base sm:text-2xl font-bold text-[#0B1730] break-words">
                   {formatMoney(totalPurchasesMinor)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
-                <p className="text-sm font-semibold text-rose-700">
+              <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+                <p className="text-xs sm:text-sm font-semibold text-rose-700">
                   Outstanding (Recent 50)
                 </p>
-                <p className="mt-3 text-2xl font-bold text-rose-800">
+                <p className="mt-2 sm:mt-3 text-base sm:text-2xl font-bold text-rose-800 break-words">
                   {formatMoney(totalOutstandingMinor)}
                 </p>
               </div>
-
             </div>
 
 

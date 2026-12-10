@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { jsPDF } from "jspdf";
 import { createClient } from "../../lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 import Link from "next/link";
 
 type Business = {
@@ -149,7 +150,9 @@ const customerFinancialRows = Object.values(
 
     return rows;
   }, {})
-).sort((a, b) => b.outstanding - a.outstanding);
+)
+  .filter((row) => row.outstanding > 0)
+  .sort((a, b) => b.outstanding - a.outstanding);
 
   const [editingCustomer, setEditingCustomer] =
     useState<Customer | null>(null);
@@ -692,6 +695,8 @@ async function recordCustomerPayment() {
     if (viewingCustomer) {
       await viewCustomerHistory(viewingCustomer);
     }
+
+    await loadCustomerReports();
   } catch (err) {
     setError(
       err instanceof Error
@@ -766,7 +771,6 @@ async function viewCustomerHistory(customer: Customer) {
 
     setCustomerSales(updatedSales);
     setCustomerPayments((payments || []) as CustomerPayment[]);
-    setCustomerPayments((payments || []) as CustomerPayment[]);
   } catch (err) {
     setError(
       err instanceof Error
@@ -826,7 +830,8 @@ async function viewCustomerHistory(customer: Customer) {
     <main className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-6xl mx-auto">
         
-          <div className="mb-8 rounded-2xl border border-pink-100 bg-gradient-to-r from-pink-50 to-rose-50 p-6 shadow-sm">
+          <div className="relative mb-8 rounded-2xl border border-pink-100 bg-gradient-to-r from-pink-50 to-rose-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-bold tracking-wider text-pink-600">
@@ -1007,7 +1012,7 @@ async function viewCustomerHistory(customer: Customer) {
 
                   <div className="mt-6">
             <h3 className="text-lg font-bold mb-4">
-              Individual Customer Balances
+              Outstanding Balances by Customer
             </h3>
 
             {customerFinancialRows.length === 0 ? (

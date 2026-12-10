@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import Link from "next/link";
+import Sidebar from "../../components/Sidebar";
 
 type Business = {
   id: string;
@@ -596,7 +597,8 @@ function printReport() {
   }
 `}</style>
       <div className="max-w-7xl mx-auto">
-          <header className="mb-8 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 p-6 shadow-sm">
+          <header className="relative mb-8 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-bold tracking-wider text-indigo-600">
@@ -730,46 +732,58 @@ function printReport() {
             {reportLoading ? (
     <p className="text-gray-500">Loading report data...</p>
   ) : (      
-        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
 
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-indigo-300">
-            <p className="text-sm font-semibold text-indigo-700">Total sales</p>
-            <h3 className="mt-3 text-2xl font-bold text-[#0B1730]">
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-indigo-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-indigo-700">
+              Total sales
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(totalSalesValue, business.base_currency)}
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-violet-300">
-            <p className="text-sm font-semibold text-violet-700">Net sales (excluding tax)</p>
-            <h3 className="mt-3 text-2xl font-bold text-[#0B1730]">
-              {formatReportMoney(netSales, business.base_currency)}
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-indigo-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-indigo-700">
+              Net sales (excluding tax)
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
+              {formatReportMoney(totalSalesValue, business.base_currency)}
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
-            <p className="text-sm font-semibold text-blue-700">Money collected</p>
-            <h3 className="mt-3 text-2xl font-bold text-[#0B1730]">
+          <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-blue-700">
+              Money collected
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(totalCollected, business.base_currency)}
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-            <p className="text-sm font-semibold text-amber-700">Cost of goods sold</p>
-            <h3 className="mt-3 text-2xl font-bold text-[#0B1730]">
+          <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-amber-700">
+              Cost of goods sold
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(totalCost, business.base_currency)}
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-            <p className="text-sm font-semibold text-emerald-700">Gross profit</p>
-            <h3 className="mt-3 text-2xl font-bold text-emerald-800">
+          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-emerald-700">
+              Gross profit
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-emerald-800">
               {formatReportMoney(grossProfit, business.base_currency)}
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
-            <p className="text-sm font-semibold text-cyan-700">Gross profit margin</p>
-            <h3 className="mt-3 text-2xl font-bold text-[#0B1730]">
+          <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-cyan-700">
+              Gross profit margin
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730]">
               {grossProfitMargin.toFixed(2)}%
             </h3>
             <p className="mt-2 text-xs text-gray-500">
@@ -777,16 +791,19 @@ function printReport() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
-            <p className="text-sm font-semibold text-rose-700">Total business expenses</p>
-            <h3 className="mt-3 text-2xl font-bold text-rose-700">
+          <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-rose-700">
+              Total business expenses
+            </p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-rose-700">
+
               {formatReportMoney(totalExpenses, business.base_currency)}
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
-            <p className="text-sm font-semibold text-teal-700">Net profit after expenses</p>
-            <h3 className="mt-3 text-2xl font-bold text-teal-800">
+          <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
+            <p className="text-[11px] sm:text-sm font-semibold text-teal-700">Net profit after expenses</p>
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-teal-800">
               {formatReportMoney(netProfit, business.base_currency)}
             </h3>
             <p className="mt-2 text-xs text-gray-500">

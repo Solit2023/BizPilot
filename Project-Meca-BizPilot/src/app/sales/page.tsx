@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 
 type Product = {
   id: string;
@@ -41,6 +42,7 @@ type Sale = {
   amount_paid_minor: number;
   additional_paid_minor: number;
   payment_method: string;
+  customer_id: string | null;
 };
 
 export default function SalesPage() {
@@ -61,6 +63,25 @@ export default function SalesPage() {
   const [selectedProductId, setSelectedProductId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [customerId, setCustomerId] = useState("");
+  const [showAddCustomer, setShowAddCustomer] = useState(false);
+  const [newCustomerName, setNewCustomerName] = useState("");
+  const [newCustomerPhone, setNewCustomerPhone] = useState("");
+  const [newCustomerEmail, setNewCustomerEmail] = useState("");
+  const [newCustomerNotes, setNewCustomerNotes] = useState("");
+  const [savingCustomer, setSavingCustomer] = useState(false);
+  const [selectedPaymentSale, setSelectedPaymentSale] =
+  useState<Sale | null>(null);
+  const [additionalPaymentAmount, setAdditionalPaymentAmount] =
+    useState("");
+  const [additionalPaymentMethod, setAdditionalPaymentMethod] =
+    useState("cash");
+  const [additionalPaymentNotes, setAdditionalPaymentNotes] =
+    useState("");
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [selectedAssignmentSale, setSelectedAssignmentSale] =
+  useState<Sale | null>(null);
+  const [assignmentCustomerId, setAssignmentCustomerId] = useState("");
+  const [savingAssignment, setSavingAssignment] = useState(false);
   const [discount, setDiscount] = useState("");
   const [tax, setTax] = useState("");
   const [amountPaid, setAmountPaid] = useState("");
@@ -149,7 +170,7 @@ export default function SalesPage() {
     const { data: salesData, error: salesError } = await supabase
       .from("sales")
       .select(
-        "id, sale_number, sold_at, currency, total_minor, amount_paid_minor, payment_method"
+        "id, sale_number, sold_at, currency, total_minor, amount_paid_minor, payment_method, customer_id"
       )
       .eq("business_id", businessId)
       .order("sold_at", { ascending: false })
@@ -389,6 +410,151 @@ export default function SalesPage() {
     );
   }
 
+  async function addCustomer() {
+  setError("");
+  setSuccess("");
+
+  if (!business) {
+    setError("Business workspace not found.");
+    return;
+  }
+
+  if (!newCustomerName.trim()) {
+    setError("Customer name is required.");
+    return;
+  }
+
+  setSavingCustomer(true);
+
+  const { data, error: customerError } = await supabase
+    .from("customers")
+    .insert({
+      business_id: business.id,
+      name: newCustomerName.trim(),
+      phone: newCustomerPhone.trim() || null,
+      email: newCustomerEmail.trim() || null,
+      notes: newCustomerNotes.trim() || null,
+    })
+    .select("id, name")
+    .single();
+
+  if (customerError) {
+    setError(customerError.message);
+  } else {
+    setCustomers((previous) =>
+      [...previous, data as Customer].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      )
+    );
+
+    setCustomerId(data.id);
+    setNewCustomerName("");
+    setNewCustomerPhone("");
+    setNewCustomerEmail("");
+    setNewCustomerNotes("");
+    setShowAddCustomer(false);
+
+    setSuccess("Customer added successfully and selected for this sale.");
+  }
+
+  setSavingCustomer(false);
+}
+
+  async function recordAdditionalPayment() {
+    setError("");
+    setSuccess("");
+
+    if (!business || !selectedPaymentSale) {
+      setError("Business or sale not found.");
+      return;
+    }
+
+    const amount = Number(additionalPaymentAmount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError("Enter a valid payment amount.");
+      return;
+    }
+
+    const amountMinor = Math.round(amount * 100);
+
+    const totalPaid =
+      Number(selectedPaymentSale.amount_paid_minor) +
+      Number(selectedPaymentSale.additional_paid_minor);
+
+    const outstanding =
+      Number(selectedPaymentSale.total_minor) - totalPaid;
+
+    if (amountMinor > outstanding) {
+      setError("Payment cannot exceed the outstanding balance.");
+      return;
+    }
+
+    setSavingPayment(true);
+
+    const { error: paymentError } = await supabase.rpc(
+      "record_customer_payment",
+      {
+        p_business_id: business.id,
+        p_sale_id: selectedPaymentSale.id,
+        p_amount_minor: amountMinor,
+        p_payment_method: additionalPaymentMethod,
+        p_notes: additionalPaymentNotes.trim() || null,
+      }
+    );
+
+    if (paymentError) {
+      setError(paymentError.message);
+      setSavingPayment(false);
+      return;
+    }
+
+    setSuccess("Payment recorded successfully.");
+    setAdditionalPaymentAmount("");
+    setAdditionalPaymentMethod("cash");
+    setAdditionalPaymentNotes("");
+    setSelectedPaymentSale(null);
+
+    await loadSalesData();
+
+    setSavingPayment(false);
+  }
+
+  async function assignSaleToCustomer() {
+  setError("");
+  setSuccess("");
+
+  if (!business || !selectedAssignmentSale || !assignmentCustomerId) {
+    setError("Please select a customer.");
+    return;
+  }
+
+  setSavingAssignment(true);
+
+  const { error: assignmentError } = await supabase.rpc(
+    "assign_sale_customer",
+    {
+      p_business_id: business.id,
+      p_sale_id: selectedAssignmentSale.id,
+      p_customer_id: assignmentCustomerId,
+    }
+  );
+
+  if (assignmentError) {
+    setError(assignmentError.message);
+    setSavingAssignment(false);
+    return;
+  }
+
+  setSuccess("Sale successfully assigned to the customer.");
+  setSelectedAssignmentSale(null);
+  setAssignmentCustomerId("");
+
+  await loadSalesData();
+
+  setSavingAssignment(false);
+}
+
   async function recordSale(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -416,7 +582,7 @@ export default function SalesPage() {
       return;
     }
 
-    if (
+        if (
       !Number.isFinite(paidMinor) ||
       paidMinor < 0 ||
       paidMinor > total
@@ -424,7 +590,6 @@ export default function SalesPage() {
       setError("Amount paid must be between zero and the sale total.");
       return;
     }
-
     setSaving(true);
 
     const { data, error: saleError } = await supabase.rpc(
@@ -452,8 +617,8 @@ export default function SalesPage() {
 
       setCart([]);
       setCustomerId("");
-      setDiscount("0");
-      setTax("0");
+      setDiscount("");
+      setTax("");
       setAmountPaid("");
       setPaymentMethod("cash");
       setNotes("");
@@ -463,6 +628,14 @@ export default function SalesPage() {
 
     setSaving(false);
   }
+
+  const unassignedOutstandingSales = sales.filter(
+  (sale) =>
+    !sale.customer_id &&
+    Number(sale.total_minor) >
+      Number(sale.amount_paid_minor) +
+        Number(sale.additional_paid_minor)
+);
 
     const outstandingTotal = sales.reduce(
       (sum, sale) =>
@@ -489,9 +662,11 @@ export default function SalesPage() {
 );
 
   return (
-    <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
+ <>
+  <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">        
-        <header className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-sky-50 p-6 shadow-sm">
+        <header className="relative flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-sky-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
           <div>
             <p className="text-sm text-blue-600 font-bold tracking-wider">
               BIZPILOT / SALES
@@ -524,65 +699,62 @@ export default function SalesPage() {
             {success}
           </div>
         )}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5 mb-8">
 
+        <div className="group rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+          <p className="text-xs sm:text-sm font-semibold text-blue-700">
+            Recorded sales
+          </p>
+          <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
+            {sales.length}
+          </p>
+        </div>
 
-        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-8">
+        <div className="group rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-violet-300">
+          <p className="text-xs sm:text-sm font-semibold text-violet-700">
+            Sales value (last 30)
+          </p>
+          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-[#0B1730] break-words">
+            {business
+              ? formatMoney(totalSales, business.base_currency)
+              : "—"}
+          </p>
+        </div>
 
-          <div className="group rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
-            <p className="text-sm font-semibold text-blue-700">
-              Recorded sales
-            </p>
-            <p className="text-3xl font-bold mt-3 text-[#0B1730]">
-              {sales.length}
-            </p>
-          </div>
+        <div className="group rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+          <p className="text-xs sm:text-sm font-semibold text-amber-700">
+            Outstanding balances (last 30)
+          </p>
+          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-amber-800 break-words">
+            {business
+              ? formatMoney(outstandingTotal, business.base_currency)
+              : "—"}
+          </p>
+        </div>
 
-          <div className="group rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-violet-300">
-            <p className="text-sm font-semibold text-violet-700">
-              Sales value (last 30)
-            </p>
-            <p className="text-2xl font-bold mt-3 text-[#0B1730]">
-              {business
-                ? formatMoney(totalSales, business.base_currency)
-                : "—"}
-            </p>
-          </div>
+        <div className="group rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+          <p className="text-xs sm:text-sm font-semibold text-emerald-700">
+            Total collected (last 30)
+          </p>
+          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-emerald-800 break-words">
+            {business
+              ? formatMoney(totalCollected, business.base_currency)
+              : "—"}
+          </p>
+        </div>
 
-          <div className="group rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-            <p className="text-sm font-semibold text-amber-700">
-              Outstanding balances (last 30)
-            </p>
-            <p className="text-2xl font-bold mt-3 text-amber-800">
-              {business
-                ? formatMoney(outstandingTotal, business.base_currency)
-                : "—"}
-            </p>
-          </div>
+        <div className="group rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
+          <p className="text-xs sm:text-sm font-semibold text-cyan-700">
+            Collected today
+          </p>
+          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-cyan-800 break-words">
+            {business
+              ? formatMoney(collectedToday, business.base_currency)
+              : "—"}
+          </p>
+        </div>
 
-          <div className="group rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-            <p className="text-sm font-semibold text-emerald-700">
-              Total collected (last 30)
-            </p>
-            <p className="text-2xl font-bold mt-3 text-emerald-800">
-              {business
-                ? formatMoney(totalCollected, business.base_currency)
-                : "—"}
-            </p>
-          </div>
-
-          <div className="group rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
-            <p className="text-sm font-semibold text-cyan-700">
-              Collected today
-            </p>
-            <p className="text-2xl font-bold mt-3 text-cyan-800">
-              {business
-                ? formatMoney(collectedToday, business.base_currency)
-                : "—"}
-            </p>
-          </div>
-
-        </section>
-
+      </section>
 
         <section className="bg-white border rounded-xl p-6 mb-8">
 
@@ -743,28 +915,35 @@ export default function SalesPage() {
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">
+                      Customer (optional)
 
-                  <label className="text-sm font-medium text-gray-700">
-                    Customer (optional)
+                      <select
+                        value={customerId}
+                        onChange={(e) => setCustomerId(e.target.value)}
+                        className="mt-1 w-full border rounded-lg p-3 bg-white"
+                      >
+                        <option value="">Walk-in customer</option>
 
-                    <select
-                      value={customerId}
-                      onChange={(e) => setCustomerId(e.target.value)}
-                      className="mt-1 w-full border rounded-lg p-3 bg-white"
+                        {customers.map((customer) => (
+                          <option key={customer.id} value={customer.id}>
+                            {customer.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAddCustomer((previous) => !previous)}
+                      className="mt-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
                     >
-                      <option value="">Walk-in customer</option>
-
-                      {customers.map((customer) => (
-                        <option key={customer.id} value={customer.id}>
-                          {customer.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
+                      {showAddCustomer ? "Cancel" : "+ Add New Customer"}
+                    </button>
+                  </div>
                   <label className="text-sm font-medium text-gray-700">
                     Payment method
-
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
@@ -837,7 +1016,56 @@ export default function SalesPage() {
                   </label>
 
                 </div>
+                {showAddCustomer && (
+                  <div className="mb-6 rounded-lg border border-gray-200 p-4">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-3">
+                      Add New Customer
+                    </h3>
 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={newCustomerName}
+                        onChange={(e) => setNewCustomerName(e.target.value)}
+                        placeholder="Customer name (required)"
+                        className="w-full border rounded-lg p-3"
+                      />
+
+                      <input
+                        type="tel"
+                        value={newCustomerPhone}
+                        onChange={(e) => setNewCustomerPhone(e.target.value)}
+                        placeholder="Phone number (optional)"
+                        className="w-full border rounded-lg p-3"
+                      />
+
+                      <input
+                        type="email"
+                        value={newCustomerEmail}
+                        onChange={(e) => setNewCustomerEmail(e.target.value)}
+                        placeholder="Email (optional)"
+                        className="w-full border rounded-lg p-3"
+                      />
+
+                      <input
+                        type="text"
+                        value={newCustomerNotes}
+                        onChange={(e) => setNewCustomerNotes(e.target.value)}
+                        placeholder="Notes (optional)"
+                        className="w-full border rounded-lg p-3"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={addCustomer}
+                      disabled={savingCustomer || !newCustomerName.trim()}
+                      className="mt-4 bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      {savingCustomer ? "Saving..." : "Save Customer"}
+                    </button>
+                  </div>
+                )}
                 <div className="bg-slate-50 rounded-xl p-5 mb-6 space-y-3">
 
                   <div className="flex justify-between text-sm">
@@ -911,6 +1139,232 @@ export default function SalesPage() {
           )}
         </section>
 
+              {unassignedOutstandingSales.length > 0 && (
+        <section className="bg-white border border-amber-200 rounded-xl p-6">
+          <div className="mb-5">
+            <h2 className="text-xl font-bold text-gray-900">
+              Unassigned Outstanding Balances
+            </h2>
+
+            <p className="text-sm text-gray-500 mt-1">
+              These sales have unpaid balances but are not linked to a customer yet.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="text-gray-500 border-b">
+                <tr>
+                  <th className="py-3 pr-4">Sale number</th>
+                  <th className="py-3 pr-4">Date</th>
+                  <th className="py-3 pr-4">Sale total</th>
+                  <th className="py-3 pr-4">Paid</th>
+                  <th className="py-3 pr-4">Outstanding</th>
+                  <th className="py-3 pr-4">Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {unassignedOutstandingSales.map((sale) => {
+                  const totalPaid =
+                    Number(sale.amount_paid_minor) +
+                    Number(sale.additional_paid_minor);
+
+                  const outstanding =
+                    Number(sale.total_minor) - totalPaid;
+
+                  return (
+                    <tr key={sale.id} className="border-b">
+                      <td className="py-4 pr-4 font-semibold">
+                        {sale.sale_number}
+                      </td>
+
+                      <td className="py-4 pr-4 whitespace-nowrap">
+                        {formatDate(sale.sold_at)}
+                      </td>
+
+                      <td className="py-4 pr-4">
+                        {formatMoney(sale.total_minor, sale.currency)}
+                      </td>
+
+                      <td className="py-4 pr-4">
+                        {formatMoney(totalPaid, sale.currency)}
+                      </td>
+
+                      <td className="py-4 pr-4 font-semibold text-amber-700">
+                        {formatMoney(outstanding, sale.currency)}
+                      </td>
+                      <td className="py-4 pr-4">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPaymentSale(sale)}
+                          className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                        >
+                          Record payment
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAssignmentSale(sale)}
+                          className="block mt-2 text-sm font-medium text-green-600 hover:text-green-800"
+                        >
+                          Assign customer
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+                  </table>
+                    </div>
+
+                    {selectedPaymentSale && (
+                      <div className="mt-6 border-t pt-5">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          Record Payment
+                        </h3>
+
+                        <p className="text-sm text-gray-600 mb-4">
+                          Sale: {selectedPaymentSale.sale_number}
+                        </p>
+
+                        <p className="text-sm text-gray-600 mb-4">
+                          Outstanding balance:{" "}
+                          <span className="font-semibold text-amber-700">
+                            {formatMoney(
+                              Number(selectedPaymentSale.total_minor) -
+                                Number(selectedPaymentSale.amount_paid_minor) -
+                                Number(selectedPaymentSale.additional_paid_minor),
+                              selectedPaymentSale.currency
+                            )}
+                          </span>
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Payment amount
+                            </label>
+                            <input
+                              type="number"
+                              min="0.01"
+                              step="0.01"
+                              value={additionalPaymentAmount}
+                              onChange={(e) => setAdditionalPaymentAmount(e.target.value)}
+                              placeholder="Enter amount"
+                              className="w-full border rounded-lg px-3 py-2"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Payment method
+                            </label>
+                            <select
+                              value={additionalPaymentMethod}
+                              onChange={(e) => setAdditionalPaymentMethod(e.target.value)}
+                              className="w-full border rounded-lg px-3 py-2"
+                            >
+                              <option value="cash">Cash</option>
+                              <option value="mpesa">M-Pesa</option>
+                              <option value="card">Card</option>
+                              <option value="bank_transfer">Bank transfer</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </div>
+
+                          <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Notes (optional)
+                            </label>
+                            <textarea
+                              value={additionalPaymentNotes}
+                              onChange={(e) => setAdditionalPaymentNotes(e.target.value)}
+                              placeholder="Add payment notes"
+                              rows={2}
+                              className="w-full border rounded-lg px-3 py-2"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-4">
+                          <button
+                            type="button"
+                            onClick={recordAdditionalPayment}
+                            disabled={savingPayment}
+                            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                          >
+                            {savingPayment ? "Saving..." : "Save Payment"}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedPaymentSale(null);
+                              setAdditionalPaymentAmount("");
+                              setAdditionalPaymentNotes("");
+                            }}
+                            className="border px-4 py-2 rounded-lg hover:bg-gray-50"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedAssignmentSale && (
+                      <div className="mt-6 border-t pt-5">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          Assign Sale to Customer
+                        </h3>
+
+                        <p className="text-sm text-gray-600 mb-4">
+                          Sale: {selectedAssignmentSale.sale_number}
+                        </p>
+
+                        <div className="max-w-md">
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Select customer
+                          </label>
+
+                          <select
+                            value={assignmentCustomerId}
+                            onChange={(e) => setAssignmentCustomerId(e.target.value)}
+                            className="w-full border rounded-lg px-3 py-2"
+                          >
+                            <option value="">Choose a customer</option>
+                            {customers.map((customer) => (
+                              <option key={customer.id} value={customer.id}>
+                                {customer.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex gap-3 mt-4">
+                          <button
+                            type="button"
+                            onClick={assignSaleToCustomer}
+                            disabled={savingAssignment || !assignmentCustomerId}
+                            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50"
+                          >
+                            {savingAssignment ? "Assigning..." : "Assign Customer"}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedAssignmentSale(null);
+                              setAssignmentCustomerId("");
+                            }}
+                            className="border px-4 py-2 rounded-lg hover:bg-gray-50"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                )}
         <section className="bg-white border rounded-xl p-6">
 
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -1011,5 +1465,6 @@ export default function SalesPage() {
 
       </div>
     </main>
+    </>
   );
 }

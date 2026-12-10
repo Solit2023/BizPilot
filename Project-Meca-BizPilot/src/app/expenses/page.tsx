@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 
 type Business = {
   id: string;
@@ -286,7 +287,8 @@ export default function ExpensesPage() {
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-8 rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 p-6 shadow-sm">
+        <header className="relative mb-8 rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-wider text-amber-600">

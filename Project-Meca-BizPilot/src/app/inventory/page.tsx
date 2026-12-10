@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import Sidebar from "../../components/Sidebar";
 
 type Product = {
   id: string;
@@ -423,7 +424,8 @@ async function updateProductLevels(
   return (
     <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
       <div className="max-w-7xl mx-auto">
-      <header className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-green-50 p-6 shadow-sm">
+      <header className="relative flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-green-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
         <div>
           <p className="text-sm text-emerald-600 font-bold tracking-wider">
             BIZPILOT / INVENTORY
@@ -462,33 +464,32 @@ async function updateProductLevels(
 
           <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
 
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-              <p className="text-sm font-semibold text-emerald-700">
-                Active products
-              </p>
-              <p className="text-3xl font-bold mt-3 text-[#0B1730]">
-                {products.length}
-              </p>
-            </div>
+          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+            <p className="text-xs sm:text-sm font-semibold text-emerald-700">
+              Active products
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
+              {products.length}
+            </p>
+          </div>
 
-            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-              <p className="text-sm font-semibold text-amber-700">
-                Low-stock products
-              </p>
-              <p className="text-3xl font-bold mt-3 text-amber-800">
-                {lowStock}
-              </p>
-            </div>
+          <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+            <p className="text-xs sm:text-sm font-semibold text-amber-700">
+              Low-stock products
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-amber-800">
+              {lowStock}
+            </p>
+          </div>
 
-            <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
-              <p className="text-sm font-semibold text-blue-700">
-                Business currency
-              </p>
-              <p className="text-3xl font-bold mt-3 text-[#0B1730]">
-                {business?.base_currency || "—"}
-              </p>
-            </div>
-
+          <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+            <p className="text-xs sm:text-sm font-semibold text-blue-700">
+              Business currency
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730] break-words">
+              {business?.base_currency || "—"}
+            </p>
+          </div>
           </section>
 
 

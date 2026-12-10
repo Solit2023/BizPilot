@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import { jsPDF } from "jspdf";
+import Sidebar from "../../components/Sidebar";
 
 type Supplier = {
   id: string;
@@ -603,7 +604,8 @@ const fullyPaidSuppliers = supplierBalances.filter(
   return (
     <main className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-6xl space-y-6">        
-          <header className="rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-50 to-cyan-50 p-6 shadow-sm">
+          <header className="relative rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-50 to-cyan-50 p-6 pr-16 shadow-sm">
+  <Sidebar />
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-bold tracking-wider text-teal-600">
@@ -628,34 +630,32 @@ const fullyPaidSuppliers = supplierBalances.filter(
             </div>
           </header>        
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-              <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
-                <p className="text-sm font-semibold text-teal-700">
+              <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
+                <p className="text-xs sm:text-sm font-semibold text-teal-700">
                   Total Suppliers
                 </p>
-                <p className="mt-3 text-3xl font-bold text-[#0B1730]">
+                <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
                   {suppliers.length}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-                <p className="text-sm font-semibold text-emerald-700">
+              <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+                <p className="text-xs sm:text-sm font-semibold text-emerald-700">
                   Active Suppliers
                 </p>
-                <p className="mt-3 text-3xl font-bold text-emerald-800">
+                <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-emerald-800">
                   {activeCount}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-slate-300">
-                <p className="text-sm font-semibold text-slate-600">
+              <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-slate-300">
+                <p className="text-xs sm:text-sm font-semibold text-slate-600">
                   Inactive Suppliers
                 </p>
-                <p className="mt-3 text-3xl font-bold text-slate-700">
+                <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-slate-700">
                   {suppliers.length - activeCount}
                 </p>
               </div>
-
             </div>
 
                 <section className="rounded-xl border bg-white p-6">
