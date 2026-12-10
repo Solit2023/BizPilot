@@ -390,7 +390,7 @@ const todayExpenses = dashboardExpenses.filter((expense) => {
   ).length;
 
   const formatMoney = (amountMinor: number) =>
-    (amountMinor / 100).toLocaleString("en-KE", {
+    (amountMinor / 100).toLocaleString(undefined, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -460,7 +460,7 @@ const todayExpenses = dashboardExpenses.filter((expense) => {
 
     return {
       date: dateKey,
-      label: date.toLocaleDateString("en-KE", { weekday: "short" }),
+      label: date.toLocaleString(undefined, { weekday: "short" }),
       total,
     };
   });
@@ -709,7 +709,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                         outstandingSummaries.map((summary) => (
                           <p key={summary.currency} className="font-bold text-[#0b1730]">
                             {summary.currency}{" "}
-                            {(summary.amount / 100).toLocaleString("en-KE", {
+                            {(summary.amount / 100).toLocaleString(undefined, {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}
@@ -732,7 +732,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                           invoicePaymentsTotal.map((summary) => (
                             <p key={summary.currency} className="text-sm text-slate-600">
                               {summary.currency}{" "}
-                              {(summary.amount / 100).toLocaleString("en-KE", {
+                              {(summary.amount / 100).toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
                               })}
@@ -768,9 +768,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                               <div className="text-right">
                                 <p className="text-sm font-medium text-[#0b1730]">
                                   {invoice.currency}{" "}
-                                  {(Number(invoice.total_minor) / 100).toLocaleString(
-                                    "en-KE",
-                                    {
+                                  {(Number(invoice.total_minor) / 100).toLocaleString(undefined, {
                                       minimumFractionDigits: 2,
                                       maximumFractionDigits: 2,
                                     }

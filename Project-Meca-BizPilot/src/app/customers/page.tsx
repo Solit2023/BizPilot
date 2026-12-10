@@ -42,7 +42,7 @@ type CustomerPayment = {
 
 
 function formatCustomerMoney(amountMinor: number, currency: string) {
-  return new Intl.NumberFormat("en-KE", {
+  return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
   }).format(amountMinor / 100);
@@ -371,7 +371,7 @@ function downloadCustomerStatementCSV(
 
     rows.push([
   sale.sale_number,
-  new Date(sale.sold_at).toLocaleDateString("en-KE"),
+  new Date(sale.sold_at).toLocaleDateString(undefined),
   `${currency} ${(spent / 100).toFixed(2)}`,
     `${currency} ${(initialPaid / 100).toFixed(2)}`,
     `${currency} ${(additionalPaid / 100).toFixed(2)}`,
@@ -447,7 +447,7 @@ function downloadCustomerStatementPDF(
   doc.setFontSize(11);
   doc.text(`Customer: ${customer.name}`, 14, 32);
   doc.text(
-    `Statement Date: ${new Date().toLocaleDateString("en-KE")}`,
+    `Statement Date: ${new Date().toLocaleDateString(undefined)}`,
     14,
     40
   );
@@ -482,7 +482,7 @@ function downloadCustomerStatementPDF(
 
     doc.setFontSize(8);
     doc.text(sale.sale_number, 14, y);
-    doc.text(new Date(sale.sold_at).toLocaleDateString("en-KE"), 75, y);
+    doc.text(new Date(sale.sold_at).toLocaleDateString(undefined), 75, y);
     doc.text(formatCustomerMoney(spent, currency), 105, y);
     doc.text(formatCustomerMoney(paid, currency), 140, y);
     doc.text(formatCustomerMoney(outstanding, currency), 170, y);

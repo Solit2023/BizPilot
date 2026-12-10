@@ -340,7 +340,7 @@ export default function ExpensesPage() {
 
             <h2 className="text-2xl font-bold text-rose-700 mt-2">
               {business.base_currency}{" "}
-              {(totalExpenses / 100).toLocaleString("en-KE", {
+              {(totalExpenses / 100).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
@@ -561,7 +561,7 @@ export default function ExpensesPage() {
                     </td>
 
                     <td className="py-3 text-right font-semibold whitespace-nowrap">
-                      {new Intl.NumberFormat("en-KE", {
+                      {new Intl.NumberFormat(undefined, {
                         style: "currency",
                         currency: expense.currency,
                       }).format(Number(expense.amount_minor) / 100)}

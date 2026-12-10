@@ -275,13 +275,13 @@ if (paymentError) {
   setInvoicePayments((paymentData || []) as InvoicePayment[]);
 }
   setLoadingInvoiceDetails(false);
-}
+} 
 
-  const formatMoney = (minor: number, currency: string) =>
-    new Intl.NumberFormat("en-KE", {
-      style: "currency",
-      currency,
-    }).format(minor / 100);
+const formatMoney = (minor: number, currency: string) =>
+  new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency,
+  }).format(minor / 100);
 
   const invoiceCurrency =
     draftItems.length > 0
@@ -539,7 +539,7 @@ async function updateInvoiceStatus(
       : [];
 
   const money = (amount: number) =>
-    new Intl.NumberFormat("en-KE", {
+    new Intl.NumberFormat(undefined, {
       style: "currency",
       currency: invoice.currency,
     }).format(amount / 100);
@@ -1332,12 +1332,12 @@ async function updateInvoiceStatus(
                         </td>
 
                         <td className="py-4 pr-4 whitespace-nowrap">
-                          {new Date(invoice.issued_at).toLocaleDateString("en-KE")}
+                          {new Date(invoice.issued_at).toLocaleDateString(undefined)}
                         </td>
 
                         <td className="py-4 pr-4 whitespace-nowrap">
                           {invoice.due_at
-                            ? new Date(invoice.due_at).toLocaleDateString("en-KE")
+                            ? new Date(invoice.due_at).toLocaleDateString(undefined)
                             : "—"}
                         </td>
 
@@ -1511,13 +1511,13 @@ async function updateInvoiceStatus(
                     {Number(item.quantity)}
                   </td>
                   <td className="p-3 border text-right">
-                    {new Intl.NumberFormat("en-KE", {
+                    {new Intl.NumberFormat(undefined, {
                       style: "currency",
                       currency: selectedInvoice.currency,
                     }).format(Number(item.unit_price_minor) / 100)}
                   </td>
                   <td className="p-3 border text-right">
-                    {new Intl.NumberFormat("en-KE", {
+                    {new Intl.NumberFormat(undefined, {
                       style: "currency",
                       currency: selectedInvoice.currency,
                     }).format(Number(item.line_total_minor) / 100)}
@@ -1532,7 +1532,7 @@ async function updateInvoiceStatus(
           <div className="flex justify-between">
             <span>Subtotal</span>
             <span>
-              {new Intl.NumberFormat("en-KE", {
+              {new Intl.NumberFormat(undefined, {
                 style: "currency",
                 currency: selectedInvoice.currency,
               }).format(Number(selectedInvoice.subtotal_minor) / 100)}
@@ -1542,7 +1542,7 @@ async function updateInvoiceStatus(
           <div className="flex justify-between">
             <span>Tax</span>
             <span>
-              {new Intl.NumberFormat("en-KE", {
+              {new Intl.NumberFormat(undefined, {
                 style: "currency",
                 currency: selectedInvoice.currency,
               }).format(Number(selectedInvoice.tax_minor) / 100)}
@@ -1552,7 +1552,7 @@ async function updateInvoiceStatus(
           <div className="flex justify-between font-bold border-t pt-2">
             <span>Total</span>
             <span>
-              {new Intl.NumberFormat("en-KE", {
+              {new Intl.NumberFormat(undefined, {
                 style: "currency",
                 currency: selectedInvoice.currency,
               }).format(Number(selectedInvoice.total_minor) / 100)}
@@ -1562,7 +1562,7 @@ async function updateInvoiceStatus(
           <div className="flex justify-between">
             <span>Amount paid</span>
             <span>
-              {new Intl.NumberFormat("en-KE", {
+              {new Intl.NumberFormat(undefined, {
                 style: "currency",
                 currency: selectedInvoice.currency,
               }).format(Number(selectedInvoice.amount_paid_minor) / 100)}
@@ -1572,7 +1572,7 @@ async function updateInvoiceStatus(
           <div className="flex justify-between font-semibold text-red-600">
             <span>Outstanding balance</span>
             <span>
-              {new Intl.NumberFormat("en-KE", {
+              {new Intl.NumberFormat(undefined, {
                 style: "currency",
                 currency: selectedInvoice.currency,
               }).format(
@@ -1700,7 +1700,7 @@ async function updateInvoiceStatus(
             <tr key={payment.id}>
               <td className="p-3 border">{payment.payment_date}</td>
               <td className="p-3 border text-right">
-                {new Intl.NumberFormat("en-KE", {
+                {new Intl.NumberFormat(undefined, {
                   style: "currency",
                   currency: payment.currency,
                 }).format(Number(payment.amount_minor) / 100)}

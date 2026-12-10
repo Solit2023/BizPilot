@@ -9,6 +9,24 @@ export default function OnboardingPage() {
   const [businessType, setBusinessType] = useState("retail");
   const [countryCode, setCountryCode] = useState("KE");
   const [currency, setCurrency] = useState("KES");
+  const countries = [
+    { code: "KE", name: "Kenya", currency: "KES", phone: "+254" },
+    { code: "UG", name: "Uganda", currency: "UGX", phone: "+256" },
+    { code: "TZ", name: "Tanzania", currency: "TZS", phone: "+255" },
+    { code: "RW", name: "Rwanda", currency: "RWF", phone: "+250" },
+    { code: "BI", name: "Burundi", currency: "BIF", phone: "+257" },
+    { code: "SS", name: "South Sudan", currency: "SSP", phone: "+211" },
+    { code: "CD", name: "DR Congo", currency: "CDF", phone: "+243" },
+    { code: "SO", name: "Somalia", currency: "SOS", phone: "+252" },
+    { code: "ZA", name: "South Africa", currency: "ZAR", phone: "+27" },
+    { code: "NG", name: "Nigeria", currency: "NGN", phone: "+234" },
+    { code: "GH", name: "Ghana", currency: "GHS", phone: "+233" },
+    { code: "US", name: "United States", currency: "USD", phone: "+1" },
+    { code: "GB", name: "United Kingdom", currency: "GBP", phone: "+44" },
+  ];
+  const selectedCountry = countries.find(
+    (country) => country.code === countryCode
+  );
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -150,23 +168,27 @@ export default function OnboardingPage() {
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
                   Country
-                </label>
-
+                </label>                
                 <select
                   value={countryCode}
                   onChange={(e) => {
-                    const selectedCountry = e.target.value;
-                    setCountryCode(selectedCountry);
+                    const selected = countries.find(
+                      (country) => country.code === e.target.value
+                    );
 
-                    if (selectedCountry === "KE") setCurrency("KES");
-                    if (selectedCountry === "US") setCurrency("USD");
-                    if (selectedCountry === "GB") setCurrency("GBP");
+                    setCountryCode(e.target.value);
+
+                    if (selected) {
+                      setCurrency(selected.currency);
+                    }
                   }}
                   className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                 >
-                  <option value="KE">Kenya</option>
-                  <option value="US">United States</option>
-                  <option value="GB">United Kingdom</option>
+                  {countries.map((country) => (
+                    <option key={country.code} value={country.code}>
+                      {country.name}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -174,18 +196,27 @@ export default function OnboardingPage() {
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
                 Base currency
-              </label>
-
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              >
-                <option value="KES">KES - Kenyan Shilling</option>
-                <option value="USD">USD - US Dollar</option>
-                <option value="GBP">GBP - British Pound</option>
-                <option value="EUR">EUR - Euro</option>
-              </select>
+              </label>              
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            >
+              <option value="KES">KES - Kenyan Shilling</option>
+              <option value="UGX">UGX - Ugandan Shilling</option>
+              <option value="TZS">TZS - Tanzanian Shilling</option>
+              <option value="RWF">RWF - Rwandan Franc</option>
+              <option value="BIF">BIF - Burundian Franc</option>
+              <option value="SSP">SSP - South Sudanese Pound</option>
+              <option value="CDF">CDF - Congolese Franc</option>
+              <option value="SOS">SOS - Somali Shilling</option>
+              <option value="ZAR">ZAR - South African Rand</option>
+              <option value="NGN">NGN - Nigerian Naira</option>
+              <option value="GHS">GHS - Ghanaian Cedi</option>
+              <option value="USD">USD - US Dollar</option>
+              <option value="GBP">GBP - British Pound</option>
+              <option value="EUR">EUR - Euro</option>
+            </select>
             </div>
 
             <div>
@@ -197,7 +228,7 @@ export default function OnboardingPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+254 7XX XXX XXX"
+                placeholder={`${selectedCountry?.phone ?? "+254"} XXX XXX XXX`}
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>

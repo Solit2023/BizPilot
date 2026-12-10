@@ -61,8 +61,8 @@ export default function SalesPage() {
   const [selectedProductId, setSelectedProductId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [customerId, setCustomerId] = useState("");
-  const [discount, setDiscount] = useState("0");
-  const [tax, setTax] = useState("0");
+  const [discount, setDiscount] = useState("");
+  const [tax, setTax] = useState("");
   const [amountPaid, setAmountPaid] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [notes, setNotes] = useState("");
@@ -263,13 +263,13 @@ export default function SalesPage() {
   }, []);
 
   const formatMoney = (minor: number, currency: string) =>
-    new Intl.NumberFormat("en-KE", {
+    new Intl.NumberFormat(undefined, {
       style: "currency",
       currency,
     }).format(minor / 100);
 
   const formatDate = (value: string) =>
-    new Intl.DateTimeFormat("en-KE", {
+    new Intl.DateTimeFormat(undefined, {
       dateStyle: "medium",
       timeStyle: "short",
     }).format(new Date(value));
@@ -280,8 +280,11 @@ export default function SalesPage() {
     0
   );
 
-  const discountMinor = Math.round(Number(discount || 0) * 100);
-  const taxMinor = Math.round(Number(tax || 0) * 100);
+  const discountRate = Number(discount || 0);
+  const discountMinor = Math.round((subtotal * discountRate) / 100);
+  const taxRate = Number(tax || 0);
+  const taxableAmount = Math.max(0, subtotal - discountMinor);
+  const taxMinor = Math.round((taxableAmount * taxRate) / 100);
 
   const total = Math.max(
     0,
@@ -402,13 +405,14 @@ export default function SalesPage() {
     }
 
     if (
-      !Number.isFinite(discountMinor) ||
-      !Number.isFinite(taxMinor) ||
-      discountMinor < 0 ||
-      taxMinor < 0 ||
-      discountMinor > subtotal
+      !Number.isFinite(discountRate) ||
+      !Number.isFinite(taxRate) ||
+      discountRate < 0 ||
+      discountRate > 100 ||
+      taxRate < 0 ||
+      taxRate > 100
     ) {
-      setError("Enter valid discount and tax amounts.");
+      setError("Enter discount and tax percentages between 0 and 100.");
       return;
     }
 
@@ -776,27 +780,29 @@ export default function SalesPage() {
                   </label>
 
                   <label className="text-sm font-medium text-gray-700">
-                    Discount ({business?.base_currency || "KES"})
-
+                    Discount (%)
                     <input
                       type="number"
                       min="0"
+                      max="100"
                       step="0.01"
                       value={discount}
                       onChange={(e) => setDiscount(e.target.value)}
+                      placeholder="Enter discount percentage (e.g. 10)"
                       className="mt-1 w-full border rounded-lg p-3"
                     />
                   </label>
 
                   <label className="text-sm font-medium text-gray-700">
-                    Tax ({business?.base_currency || "KES"})
-
+                    Tax (%)
                     <input
                       type="number"
                       min="0"
+                      max="100"
                       step="0.01"
                       value={tax}
                       onChange={(e) => setTax(e.target.value)}
+                      placeholder="Enter tax percentage (e.g. 16)"
                       className="mt-1 w-full border rounded-lg p-3"
                     />
                   </label>
@@ -853,7 +859,7 @@ export default function SalesPage() {
                   </div>
 
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Tax</span>
+                    <span className="text-gray-600">Tax ({taxRate}%)</span>
                     <span>
                       {business
                         ? formatMoney(taxMinor, business.base_currency)

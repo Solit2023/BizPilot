@@ -78,12 +78,12 @@ export default function PurchasesPage() {
   }, []);
 
   function formatMoney(amountMinor: number) {
-    return new Intl.NumberFormat("en-KE", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-    }).format(amountMinor / 100);
-  }
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+  }).format(amountMinor / 100);
+}
 
   async function loadData() {
     setLoading(true);

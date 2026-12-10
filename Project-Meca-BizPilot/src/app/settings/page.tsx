@@ -109,7 +109,6 @@ export default function SettingsPage() {
     setSaving(false);
   }
 
-
 async function changePassword() {
   setAccountMessage("");
   setAccountError("");
@@ -136,6 +135,34 @@ async function changePassword() {
     setAccountMessage("Password updated successfully.");
     setNewPassword("");
     setConfirmPassword("");
+  }
+
+  setAccountLoading(false);
+}
+
+async function changeAccountEmail() {
+  setAccountMessage("");
+  setAccountError("");
+
+  const newEmail = accountEmail.trim();
+
+  if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    setAccountError("Please enter a valid email address.");
+    return;
+  }
+
+  setAccountLoading(true);
+
+  const { error: emailError } = await supabase.auth.updateUser({
+    email: newEmail,
+  });
+
+  if (emailError) {
+    setAccountError(emailError.message);
+  } else {
+    setAccountMessage(
+      "Email change requested. Please check your new email address for a confirmation link."
+    );
   }
 
   setAccountLoading(false);
@@ -329,9 +356,11 @@ async function handleSignOut() {
                 Account email
               </label>
               <input
+                type="email"
                 value={accountEmail}
-                disabled
-                className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500"
+                onChange={(e) => setAccountEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
               />
               <p className="mt-1 text-xs text-slate-400">
                 This is the email address used to sign in to BizPilot.
@@ -393,6 +422,15 @@ async function handleSignOut() {
                   className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {accountLoading ? "Updating..." : "Update password"}
+                </button>
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button
+                  onClick={changeAccountEmail}
+                  disabled={accountLoading || !accountEmail.trim()}
+                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {accountLoading ? "Updating..." : "Update email"}
                 </button>
               </div>
             </div>

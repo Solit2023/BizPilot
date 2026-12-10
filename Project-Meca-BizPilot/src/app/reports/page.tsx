@@ -105,7 +105,7 @@ function getPeriodRange(
       amountMinor: number,
       currency: string
     ) {
-      return new Intl.NumberFormat("en-KE", {
+      return new Intl.NumberFormat(undefined, {
         style: "currency",
         currency,
       }).format(amountMinor / 100);
@@ -920,7 +920,7 @@ function printReport() {
           <div key={item.date} className="border-b pb-4">
             <h3 className="font-semibold text-gray-700 mb-3">
               {new Date(item.date + "T00:00:00").toLocaleDateString(
-                "en-KE",
+                undefined,
                 {
                   day: "numeric",
                   month: "short",

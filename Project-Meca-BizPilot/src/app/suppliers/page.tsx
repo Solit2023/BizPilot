@@ -74,7 +74,7 @@ export default function SuppliersPage() {
 }, [businessId]);
 
   function formatFinancialAmount(amountMinor: number) {
-  return new Intl.NumberFormat("en-KE", {
+  return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
   }).format(amountMinor / 100);
@@ -239,13 +239,13 @@ function downloadSupplierStatement(supplier: Supplier) {
   const rows = [
     ["Supplier Statement"],
     ["Supplier", supplier.name],
-    ["Statement Date", new Date().toLocaleDateString("en-KE")],
+    ["Statement Date", new Date().toLocaleDateString(undefined)],
     ["Currency", currency],
     [],
     ["Purchase Number", "Purchase Date", "Purchase Amount", "Amount Paid", "Outstanding"],
     ...purchases.map((purchase) => [
       purchase.purchase_number,
-      new Date(purchase.purchased_at).toLocaleDateString("en-KE"),
+      new Date(purchase.purchased_at).toLocaleDateString(undefined),
       (purchase.total_minor / 100).toFixed(2),
       (purchase.amount_paid_minor / 100).toFixed(2),
       ((purchase.total_minor - purchase.amount_paid_minor) / 100).toFixed(2),
@@ -326,7 +326,7 @@ function downloadSupplierStatementPDF(supplier: Supplier) {
 
   y += 6;
   doc.text(
-    `Statement Date: ${new Date().toLocaleDateString("en-KE")}`,
+    `Statement Date: ${new Date().toLocaleDateString(undefined)}`,
     15,
     y
   );
@@ -369,7 +369,7 @@ function downloadSupplierStatementPDF(supplier: Supplier) {
     );
 
     doc.text(
-      new Date(purchase.purchased_at).toLocaleDateString("en-KE"),
+      new Date(purchase.purchased_at).toLocaleDateString(undefined),
       55,
       y
     );
@@ -1045,7 +1045,7 @@ const fullyPaidSuppliers = supplierBalances.filter(
                             return (
                               <tr key={payment.id} className="border-b last:border-0">
                                 <td className="p-3">
-                                  {new Date(payment.paid_at).toLocaleDateString("en-KE")}
+                                  {new Date(payment.paid_at).toLocaleDateString(undefined)}
                                 </td>
                                 <td className="p-3">
                                   {purchase?.purchase_number || "—"}

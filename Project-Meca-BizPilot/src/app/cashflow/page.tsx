@@ -269,7 +269,7 @@ export default function CashFlowPage() {
   });
 
   const dailyCashFlow = Object.entries(dailyTotals)
-    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+    .sort(([dateA], [dateB]) => dateB.localeCompare(dateA))
     .map(([date, totals]) => ({
       date,
       ...totals,
@@ -310,7 +310,7 @@ export default function CashFlowPage() {
   });
 
   function money(amount: number) {
-    return new Intl.NumberFormat("en-KE", {
+    return new Intl.NumberFormat(undefined, {
       style: "currency",
       currency: business?.base_currency || "KES",
     }).format(amount / 100);
@@ -566,7 +566,7 @@ export default function CashFlowPage() {
                   <div key={day.date}>
                     <p className="mb-2 text-sm font-medium text-gray-700">
                       {new Date(day.date + "T00:00:00").toLocaleDateString(
-                        "en-KE",
+                        undefined,
                         { day: "numeric", month: "short" }
                       )}
                     </p>
