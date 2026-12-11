@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { PageHeader, SkeletonPanel } from "@/components/ui";
 
 type BusinessProfile = {
   id: string;
@@ -194,40 +194,13 @@ async function handleSignOut() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 p-6">
-        <p className="text-sm text-slate-500">Loading settings...</p>
-      </main>
+           <SkeletonPanel rows={3} />
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-4xl">        
-        <header className="relative mb-8 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-100 to-blue-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold tracking-wider text-slate-600">
-                BIZPILOT / SETTINGS
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                Business Settings
-              </h1>
-
-              <p className="mt-2 text-slate-500">
-                Manage your business workspace.
-              </p>
-            </div>
-
-            <Link
-              href="/"
-              className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-700 hover:text-white hover:shadow-md"
-            >
-              ← Back to Dashboard
-            </Link>
-          </div>
-        </header>
+   <div className="mx-auto w-full max-w-4xl space-y-6">
+        <PageHeader eyebrow="BizPilot / Settings" title="Business Settings" subtitle="Manage your business workspace." />
         {error && (
           <div className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
             {error}
@@ -456,6 +429,5 @@ async function handleSignOut() {
             </>
           )}
       </div>
-    </main>
   );
 }

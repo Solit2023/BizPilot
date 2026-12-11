@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BizPilot">
+  <rect width="512" height="512" rx="112" fill="#0B1730"/>
+  <path d="M256 108c52 0 88 26 88 66 0 22-11 38-29 48 26 10 41 30 41 56 0 48-40 76-100 76H156V108h100zm-52 44v52h48c20 0 32-8 32-26s-12-26-32-26h-48zm0 96v60h56c24 0 38-10 38-30s-14-30-38-30h-56z" fill="#FFFFFF"/>
+  <circle cx="376" cy="368" r="54" fill="#10B981"/>
+  <path d="M352 368h48M376 344v48" stroke="#0B1730" stroke-width="14" stroke-linecap="round"/>
+</svg>

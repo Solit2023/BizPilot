@@ -2,8 +2,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { createClient } from "../../lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { createClient } from "@/lib/supabase/client";
+import { notify } from "@/lib/toast";
+import { PageHeader } from "@/components/ui";
 
 type Supplier = {
   id: string;
@@ -93,7 +94,7 @@ export default function PurchasesPage() {
       await supabase.auth.getUser();
 
     if (authError || !authData.user) {
-      alert("Please sign in again.");
+      notify("Please sign in again.");
       setLoading(false);
       return;
     }
@@ -107,7 +108,7 @@ export default function PurchasesPage() {
         .single();
 
     if (membershipError || !membership) {
-      alert("Could not find your business.");
+      notify("Could not find your business.");
       setLoading(false);
       return;
     }
@@ -123,7 +124,7 @@ export default function PurchasesPage() {
         .single();
 
     if (businessError) {
-      alert(businessError.message);
+      notify(businessError.message);
       setLoading(false);
       return;
     }
@@ -159,19 +160,19 @@ export default function PurchasesPage() {
       ]);
 
     if (supplierResult.error) {
-      alert(supplierResult.error.message);
+      notify(supplierResult.error.message);
     } else {
       setSuppliers(supplierResult.data || []);
     }
 
     if (productResult.error) {
-      alert(productResult.error.message);
+      notify(productResult.error.message);
     } else {
       setProducts(productResult.data || []);
     }
 
     if (purchaseResult.error) {
-      alert(purchaseResult.error.message);
+      notify(purchaseResult.error.message);
     } else {
       setPurchases(purchaseResult.data || []);
     }
@@ -243,17 +244,17 @@ export default function PurchasesPage() {
     e.preventDefault();
 
     if (!businessId) {
-      alert("Business information is missing.");
+      notify("Business information is missing.");
       return;
     }
 
     if (!supplierId) {
-      alert("Please select a supplier.");
+      notify("Please select a supplier.");
       return;
     }
 
     if (lines.length === 0) {
-      alert("Add at least one product.");
+      notify("Add at least one product.");
       return;
     }
 
@@ -261,7 +262,7 @@ export default function PurchasesPage() {
 
     for (const line of lines) {
       if (!line.product_id) {
-        alert("Please select a product for every purchase line.");
+        notify("Please select a product for every purchase line.");
         return;
       }
 
@@ -274,7 +275,7 @@ export default function PurchasesPage() {
         quantity > 999999999 ||
         !/^\d+(\.\d{1,3})?$/.test(line.quantity.trim())
       ) {
-        alert("Enter a valid positive quantity with at most 3 decimal places.");
+        notify("Enter a valid positive quantity with at most 3 decimal places.");
         return;
       }
 
@@ -283,7 +284,7 @@ export default function PurchasesPage() {
         unitCost < 0 ||
         !/^\d+(\.\d{1,2})?$/.test(line.unit_cost.trim())
       ) {
-        alert("Enter a valid unit cost with up to 2 decimal places.");
+        notify("Enter a valid unit cost with up to 2 decimal places.");
         return;
       }
 
@@ -292,12 +293,12 @@ export default function PurchasesPage() {
       );
 
       if (!product) {
-        alert("One of the selected products could not be found.");
+        notify("One of the selected products could not be found.");
         return;
       }
 
       if (product.currency !== currency) {
-        alert(
+        notify(
           `${product.name} does not use your business currency.`
         );
         return;
@@ -317,17 +318,17 @@ export default function PurchasesPage() {
       amountPaidMinor < 0 ||
       !/^\d+(\.\d{1,2})?$/.test(amountPaid.trim())
     ) {
-      alert("Enter a valid payment amount.");
+      notify("Enter a valid payment amount.");
       return;
     }
 
     if (amountPaidMinor > purchaseTotalMinor) {
-      alert("Payment cannot exceed the purchase total.");
+      notify("Payment cannot exceed the purchase total.");
       return;
     }
 
     if (amountPaidMinor > 0 && !paymentMethod) {
-      alert("Please select a payment method.");
+      notify("Please select a payment method.");
       return;
     }
 
@@ -346,12 +347,12 @@ export default function PurchasesPage() {
     );
 
     if (error) {
-      alert(error.message);
+      notify(error.message);
       setSaving(false);
       return;
     }
 
-    alert(`Purchase recorded successfully! Reference: ${data}`);
+    notify(`Purchase recorded successfully! Reference: ${data}`);
 
     setSupplierId("");
     setLines([
@@ -372,7 +373,7 @@ async function recordSupplierPayment(
   e.preventDefault();
 
   if (!businessId || !payingPurchaseId) {
-    alert("Purchase information is missing.");
+    notify("Purchase information is missing.");
     return;
   }
 
@@ -383,7 +384,7 @@ async function recordSupplierPayment(
     amount <= 0 ||
     !/^\d+(\.\d{1,2})?$/.test(supplierPaymentAmount.trim())
   ) {
-    alert("Enter a valid payment amount.");
+    notify("Enter a valid payment amount.");
     return;
   }
 
@@ -392,7 +393,7 @@ async function recordSupplierPayment(
   );
 
   if (!purchase) {
-    alert("Purchase not found.");
+    notify("Purchase not found.");
     return;
   }
 
@@ -403,7 +404,7 @@ async function recordSupplierPayment(
   const amountMinor = Math.round(amount * 100);
 
   if (amountMinor > balance) {
-    alert("Payment cannot exceed the outstanding balance.");
+    notify("Payment cannot exceed the outstanding balance.");
     return;
   }
 
@@ -421,12 +422,12 @@ async function recordSupplierPayment(
   );
 
   if (error) {
-    alert(error.message);
+    notify(error.message);
     setSaving(false);
     return;
   }
 
-  alert("Supplier payment recorded successfully!");
+  notify("Supplier payment recorded successfully!");
 
   setPayingPurchaseId("");
   setSupplierPaymentAmount("");
@@ -465,33 +466,8 @@ async function recordSupplierPayment(
     totalPurchasesMinor - totalPaidMinor;
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-7xl space-y-6">        
-        <header className="relative rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold tracking-wider text-orange-600">
-                BIZPILOT / PURCHASES
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                Purchase Management
-              </h1>
-
-              <p className="mt-2 text-gray-500">
-                Record stock purchases and track supplier payments.
-              </p>
-            </div>
-
-            <a
-              href="/"
-              className="rounded-xl border border-orange-200 bg-white px-5 py-2.5 text-sm font-semibold text-orange-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-orange-600 hover:text-white hover:shadow-md"
-            >
-              ← Back to Dashboard
-            </a>
-          </div>
-        </header>        
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Purchases" title="Purchase Management" subtitle={"Record stock purchases and track supplier payments."} />        
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">              
               <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
                 <p className="text-xs sm:text-sm font-semibold text-orange-700">
@@ -987,6 +963,5 @@ async function recordSupplierPayment(
         </section>
 
       </div>
-    </main>
   );
 }

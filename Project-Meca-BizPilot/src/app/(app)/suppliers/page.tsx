@@ -2,9 +2,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
+import { confirmAction, notify } from "@/lib/toast";
+import { PageHeader } from "@/components/ui";
 import { jsPDF } from "jspdf";
-import Sidebar from "../../components/Sidebar";
 
 type Supplier = {
   id: string;
@@ -88,7 +89,7 @@ export default function SuppliersPage() {
       await supabase.auth.getUser();
 
     if (authError || !authData.user) {
-      alert("Please sign in again.");
+      notify("Please sign in again.");
       setLoading(false);
       return;
     }
@@ -102,7 +103,7 @@ export default function SuppliersPage() {
         .single();
 
     if (membershipError || !membership) {
-      alert("Could not find your business.");
+      notify("Could not find your business.");
       setLoading(false);
       return;
     }
@@ -125,7 +126,7 @@ if (business?.base_currency) {
       .order("created_at", { ascending: false });
 
     if (error) {
-      alert(error.message);
+      notify(error.message);
     } else {
       setSuppliers(data || []);
     }
@@ -144,7 +145,7 @@ if (business?.base_currency) {
 
   async function loadSupplierFinancials(supplier: Supplier) {
   if (!businessId) {
-    alert("Business information is missing.");
+    notify("Business information is missing.");
     return;
   }
 
@@ -189,7 +190,7 @@ if (business?.base_currency) {
     });
   } catch (error) {
     console.error("Error loading supplier financials:", error);
-    alert("Could not load supplier financial information.");
+    notify("Could not load supplier financial information.");
   } finally {
     setLoadingFinancials(false);
   }
@@ -197,7 +198,7 @@ if (business?.base_currency) {
 
 async function loadSupplierReports() {
   if (!businessId) {
-    alert("Business information is missing.");
+    notify("Business information is missing.");
     return;
   }
 
@@ -216,7 +217,7 @@ async function loadSupplierReports() {
     setAllSupplierPurchases((data || []) as SupplierPurchase[]);
   } catch (error) {
     console.error("Error loading supplier reports:", error);
-    alert("Could not load supplier reports.");
+    notify("Could not load supplier reports.");
   } finally {
     setLoadingSupplierReports(false);
   }
@@ -453,12 +454,12 @@ function downloadSupplierStatementPDF(supplier: Supplier) {
     e.preventDefault();
 
     if (!name.trim()) {
-      alert("Supplier name is required.");
+      notify("Supplier name is required.");
       return;
     }
 
     if (!businessId) {
-      alert("Business information is missing.");
+      notify("Business information is missing.");
       return;
     }
 
@@ -492,9 +493,9 @@ function downloadSupplierStatementPDF(supplier: Supplier) {
     }
 
     if (error) {
-      alert(error.message);
+      notify(error.message);
     } else {
-      alert(editingId ? "Supplier updated." : "Supplier added.");
+      notify(editingId ? "Supplier updated." : "Supplier added.");
       resetForm();
       await loadSuppliers();
     }
@@ -516,7 +517,7 @@ function downloadSupplierStatementPDF(supplier: Supplier) {
   async function toggleSupplier(supplier: Supplier) {
     const action = supplier.is_active ? "deactivate" : "reactivate";
 
-    if (!confirm(`Are you sure you want to ${action} ${supplier.name}?`)) {
+    if (!(await confirmAction(`Are you sure you want to ${action} ${supplier.name}?`))) {
       return;
     }
 
@@ -527,7 +528,7 @@ function downloadSupplierStatementPDF(supplier: Supplier) {
       .eq("business_id", businessId);
 
     if (error) {
-      alert(error.message);
+      notify(error.message);
     } else {
       await loadSuppliers();
     }
@@ -602,33 +603,8 @@ const fullyPaidSuppliers = supplierBalances.filter(
 );
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-6xl space-y-6">        
-          <header className="relative rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-50 to-cyan-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold tracking-wider text-teal-600">
-                  BIZPILOT / SUPPLIERS
-                </p>
-
-                <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                  Supplier Management
-                </h1>
-
-                <p className="mt-2 text-gray-500">
-                  Manage your suppliers and their contact information.
-                </p>
-              </div>
-
-              <a
-                href="/"
-                className="rounded-xl border border-teal-200 bg-white px-5 py-2.5 text-sm font-semibold text-teal-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-600 hover:text-white hover:shadow-md"
-              >
-                ← Back to Dashboard
-              </a>
-            </div>
-          </header>        
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Suppliers" title="Supplier Management" subtitle={"Manage your suppliers and their contact information."} />        
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
                 <p className="text-xs sm:text-sm font-semibold text-teal-700">
@@ -1073,6 +1049,5 @@ const fullyPaidSuppliers = supplierBalances.filter(
         )}
 
       </div>
-    </main>
   );
 }

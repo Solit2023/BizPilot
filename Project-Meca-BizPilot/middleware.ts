@@ -41,9 +41,14 @@ export async function middleware(request: NextRequest) {
   const isAuthPage =
     request.nextUrl.pathname === "/login" ||
     request.nextUrl.pathname === "/signup" ||
+    request.nextUrl.pathname === "/forgot-password" ||
     request.nextUrl.pathname === "/auth/callback";
 
-  if (!user && !isAuthPage) {
+  // Password-reset landing page must work with the recovery session from
+  // the email link, so it is reachable signed-out AND signed-in.
+  const isResetPage = request.nextUrl.pathname === "/reset-password";
+
+  if (!user && !isAuthPage && !isResetPage) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

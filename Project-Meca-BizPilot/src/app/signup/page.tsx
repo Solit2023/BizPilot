@@ -3,11 +3,13 @@
 
 import { useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -135,13 +137,16 @@ export default function SignupPage() {
           <form onSubmit={handleSignup} className="mt-7 space-y-4">
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="signup-email" className="mb-2 block text-sm font-semibold text-gray-700">
                 Email address
               </label>
 
               <input
+                id="signup-email"
                 type="email"
                 required
+                autoComplete="email"
+                inputMode="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -150,29 +155,43 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="signup-password" className="mb-2 block text-sm font-semibold text-gray-700">
                 Password
               </label>
 
-              <input
-                type="password"
-                required
+              <div className="relative">
+                <input
+                  id="signup-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="new-password"
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              />
+                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-12 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff size={19} aria-hidden /> : <Eye size={19} aria-hidden />}
+                </button>
+              </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="signup-confirm" className="mb-2 block text-sm font-semibold text-gray-700">
                 Confirm password
               </label>
 
               <input
-                type="password"
+                id="signup-confirm"
+                type={showPassword ? "text" : "password"}
                 required
+                autoComplete="new-password"
                 minLength={8}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -197,7 +216,7 @@ export default function SignupPage() {
             )}
 
             {success && (
-              <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
                 <p className="font-semibold">
                   Email registration notice
                 </p>
@@ -208,7 +227,7 @@ export default function SignupPage() {
                   Already have an account?{" "}
                   <a
                     href="/login"
-                    className="font-bold text-red-800 underline"
+                    className="font-bold text-emerald-800 underline"
                   >
                     Sign in here
                   </a>.

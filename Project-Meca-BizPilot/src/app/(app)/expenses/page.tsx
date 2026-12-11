@@ -3,8 +3,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { createClient } from "@/lib/supabase/client";
+import { confirmAction } from "@/lib/toast";
+import { PageHeader } from "@/components/ui";
 
 type Business = {
   id: string;
@@ -262,7 +263,7 @@ export default function ExpensesPage() {
         async function deleteExpense(expenseId: string) {
       if (!business) return;
 
-      const confirmed = window.confirm(
+      const confirmed = await confirmAction(
         "Are you sure you want to delete this expense? This action cannot be undone."
       );
 
@@ -285,33 +286,8 @@ export default function ExpensesPage() {
     }
 
   return (
-    <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
-        <header className="relative mb-8 rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold tracking-wider text-amber-600">
-                BIZPILOT / EXPENSES
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                Business Expenses
-              </h1>
-
-              <p className="mt-2 text-gray-500">
-                {business?.name || "Your business"}
-              </p>
-            </div>
-
-            <Link
-              href="/"
-              className="whitespace-nowrap rounded-xl border border-amber-200 bg-white px-5 py-2.5 text-sm font-semibold text-amber-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-600 hover:text-white hover:shadow-md"
-            >
-              ← Back to Dashboard
-            </Link>
-          </div>
-        </header>
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Expenses" title="Business Expenses" subtitle={business?.name || "Your business"} />
 
 
         {loading && (
@@ -595,6 +571,5 @@ export default function ExpensesPage() {
 
               )}
             </div>
-          </main>
         );
       }

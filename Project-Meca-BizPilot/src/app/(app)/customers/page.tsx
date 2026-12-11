@@ -3,8 +3,9 @@
 
 import { useEffect, useState } from "react";
 import { jsPDF } from "jspdf";
-import { createClient } from "../../lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { createClient } from "@/lib/supabase/client";
+import { confirmAction, notify } from "@/lib/toast";
+import { PageHeader } from "@/components/ui";
 import Link from "next/link";
 
 type Business = {
@@ -605,7 +606,7 @@ function downloadCustomerStatementPDF(
   }
 
   async function deleteCustomer(customer: Customer) {
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Are you sure you want to delete ${customer.name}?`
     );
 
@@ -686,7 +687,7 @@ async function recordCustomerPayment() {
       throw paymentError;
     }
 
-    window.alert("Customer payment recorded successfully.");
+    notify("Customer payment recorded successfully.");
 
     setPaymentAmount("");
     setPaymentNotes("");
@@ -827,34 +828,8 @@ async function viewCustomerHistory(customer: Customer) {
   });
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-6xl mx-auto">
-        
-          <div className="relative mb-8 rounded-2xl border border-pink-100 bg-gradient-to-r from-pink-50 to-rose-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold tracking-wider text-pink-600">
-                  BIZPILOT / CUSTOMERS
-                </p>
-
-                <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                  Customer Management
-                </h1>
-
-                <p className="mt-2 text-gray-500">
-                  Manage your business customers and their contact information.
-                </p>
-              </div>
-
-              <Link
-                href="/"
-                className="whitespace-nowrap rounded-xl border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-600 hover:text-white hover:shadow-md"
-              >
-                ← Back to Dashboard
-              </Link>
-            </div>
-          </div>
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Customers" title="Customer Management" subtitle="Manage your business customers and their contact information." />
 
 
         {error && (
@@ -1478,6 +1453,5 @@ async function viewCustomerHistory(customer: Customer) {
 )}
         </section>
       </div>
-    </main>
   );
 }

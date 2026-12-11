@@ -2,8 +2,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { createClient } from "@/lib/supabase/client";
+import { confirmAction } from "@/lib/toast";
+import { PageHeader } from "@/components/ui";
 import jsPDF from "jspdf";
 
 type Business = {
@@ -486,7 +487,7 @@ async function updateInvoiceStatus(
 ) {
   if (!business) return;
 
-  const confirmed = window.confirm(
+  const confirmed = await confirmAction(
     newStatus === "sent"
       ? `Mark invoice ${invoice.invoice_number} as sent?`
       : `Void invoice ${invoice.invoice_number}? This action cannot be undone.`
@@ -895,31 +896,8 @@ async function updateInvoiceStatus(
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
-            <header className="relative flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50 to-violet-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-            <div>
-              <p className="text-sm text-purple-600 font-bold tracking-wider">
-                BIZPILOT / INVOICES
-              </p>
-
-              <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
-                Invoice Management
-              </h1>
-
-              <p className="text-gray-500 mt-2">
-                {business?.name || "Your business"}
-              </p>
-            </div>
-
-            <a
-              href="/"
-              className="h-fit rounded-xl border border-purple-200 bg-white px-5 py-2.5 text-sm font-semibold text-purple-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-purple-600 hover:text-white hover:shadow-md"
-            >
-              ← Back to dashboard
-            </a>
-          </header>
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Invoices" title="Invoice Management" subtitle={business?.name || "Your business"} />
 
 
         {error && (
@@ -1732,6 +1710,5 @@ async function updateInvoiceStatus(
 )}
 
       </div>
-    </main>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import { PageHeader, SkeletonPanel } from "@/components/ui";
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { createClient } from "@/lib/supabase/client";
 
 type Product = {
   id: string;
@@ -39,6 +41,8 @@ export default function InventoryPage() {
   const [business, setBusiness] = useState<Business | null>(null);
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [productSearch, setProductSearch] = useState("");
+  const [stockFilter, setStockFilter] = useState<"all" | "in" | "low" | "out">("all");
   const [saving, setSaving] = useState(false);
   const [adjusting, setAdjusting] = useState(false);
   const [error, setError] = useState("");
@@ -391,6 +395,22 @@ async function updateProductLevels(
     (product) =>
       Number(product.quantity_on_hand) <= Number(product.reorder_level)
   ).length;
+
+  const filteredProducts = products.filter((product) => {
+    const term = productSearch.trim().toLowerCase();
+    const matchesSearch =
+      !term ||
+      product.name.toLowerCase().includes(term) ||
+      (product.sku ?? "").toLowerCase().includes(term);
+    const qty = Number(product.quantity_on_hand);
+    const reorder = Number(product.reorder_level);
+    const matchesFilter =
+      stockFilter === "all" ||
+      (stockFilter === "in" && qty > reorder) ||
+      (stockFilter === "low" && qty > 0 && qty <= reorder) ||
+      (stockFilter === "out" && qty <= 0);
+    return matchesSearch && matchesFilter;
+  });
     const restockSuggestions = products
     .filter(
       (product) =>
@@ -422,31 +442,8 @@ async function updateProductLevels(
     "Product no longer active";
 
   return (
-    <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
-      <header className="relative flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-green-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-        <div>
-          <p className="text-sm text-emerald-600 font-bold tracking-wider">
-            BIZPILOT / INVENTORY
-          </p>
-
-          <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
-            Inventory Management
-          </h1>
-
-          <p className="text-gray-500 mt-2">
-            {business?.name || "Your business"}
-          </p>
-        </div>
-
-        <a
-          href="/"
-          className="h-fit rounded-xl border border-emerald-200 bg-white px-5 py-2.5 text-sm font-semibold text-emerald-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-600 hover:text-white hover:shadow-md"
-        >
-          ← Back to dashboard
-        </a>
-      </header>
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Inventory" title="Inventory Management" subtitle={business?.name || "Your business"} />
 
 
         {error && (
@@ -584,6 +581,12 @@ async function updateProductLevels(
               <p className="text-sm text-gray-500 mt-1">
                 Products that need replenishment to reach their target stock.
               </p>
+              <Link
+                href="/purchases"
+                className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
+              >
+                Create a purchase to restock →
+              </Link>
             </div>
             <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
               {restockSuggestions.length} products
@@ -970,17 +973,96 @@ async function updateProductLevels(
           </section>
         )}
 
-        <section className="bg-white border rounded-xl p-6 mb-8">
-          <h2 className="text-xl font-bold mb-5">Product list</h2>
+        <section className="bp-card p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold text-navy-900 dark:text-white">Product list</h2>
+            <p className="text-sm text-slate-400">
+              Showing {filteredProducts.length} of {products.length}
+            </p>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_180px]">
+            <div>
+              <label htmlFor="inventory-search" className="bp-label">Search products</label>
+              <input
+                id="inventory-search"
+                type="search"
+                value={productSearch}
+                onChange={(e) => setProductSearch(e.target.value)}
+                placeholder="Search by name or SKU…"
+                className="bp-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="inventory-stock-filter" className="bp-label">Stock status</label>
+              <select
+                id="inventory-stock-filter"
+                value={stockFilter}
+                onChange={(e) => setStockFilter(e.target.value as "all" | "in" | "low" | "out")}
+                className="bp-input"
+              >
+                <option value="all">All products</option>
+                <option value="in">In stock</option>
+                <option value="low">Low stock</option>
+                <option value="out">Out of stock</option>
+              </select>
+            </div>
+          </div>
 
           {loading ? (
-            <p className="text-gray-500">Loading inventory...</p>
+            <div className="mt-5"><SkeletonPanel rows={4} /></div>
           ) : products.length === 0 ? (
-            <p className="text-gray-500">
+            <p className="mt-5 text-gray-500">
               No products yet. Add your first product above.
             </p>
+          ) : filteredProducts.length === 0 ? (
+            <p className="mt-5 rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500 dark:bg-white/5">
+              No products match your search and filters. Try clearing them.
+            </p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <div className="mt-5 space-y-3 lg:hidden">
+              {filteredProducts.map((product) => {
+                const isLow = Number(product.quantity_on_hand) <= Number(product.reorder_level);
+                return (
+                  <article key={product.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-navy-900 dark:text-white">{product.name}</p>
+                        <p className="text-xs text-slate-400">{product.sku || "No SKU"} · {product.quantity_on_hand} {product.unit} on hand</p>
+                      </div>
+                      <span className={`bp-chip shrink-0 ${isLow ? "bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"}`}>
+                        {isLow ? "Low stock" : "In stock"}
+                      </span>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        Selling <span className="font-bold text-navy-900 dark:text-white">{formatMoney(product.sale_price_minor, product.currency)}</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingProduct(product);
+                          setEditSku(product.sku ?? "");
+                          setEditSalePrice(String(product.sale_price_minor / 100));
+                          setEditCostPrice(String(product.cost_price_minor / 100));
+                          setEditQuantity(String(product.quantity_on_hand));
+                          setEditReorderLevel(String(product.reorder_level));
+                          setEditTargetStock(String(product.target_stock_level ?? 0));
+                          setEditNotes("");
+                          setError("");
+                          setSuccess("");
+                        }}
+                        className="bp-btn-secondary min-h-11 px-4"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="overflow-x-auto mt-5 hidden lg:block">
               <table className="w-full text-sm text-left">
                 <thead className="text-gray-500 border-b">
                   <tr>
@@ -994,7 +1076,7 @@ async function updateProductLevels(
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => {
+                  {filteredProducts.map((product) => {
                     const isLow =
                       Number(product.quantity_on_hand) <=
                       Number(product.reorder_level);
@@ -1057,13 +1139,14 @@ async function updateProductLevels(
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 
-        <section className="bg-white border rounded-xl p-6">
+        <section className="bp-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-xl font-bold">Stock movement history</h2>
+              <h2 className="text-xl font-bold text-navy-900 dark:text-white">Stock movement history</h2>
               <p className="text-sm text-gray-500 mt-1">
                 The 50 most recent movements for this business.
               </p>
@@ -1134,6 +1217,5 @@ async function updateProductLevels(
           )}
         </section>
       </div>
-    </main>
   );
 }

@@ -2,9 +2,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
+import { PageHeader } from "@/components/ui";
 import Link from "next/link";
-import Sidebar from "../../components/Sidebar";
 
 type Business = {
   id: string;
@@ -391,34 +391,9 @@ export default function CashFlowPage() {
     }
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="mx-auto max-w-6xl">
-        <header className="relative mb-8 rounded-2xl border border-cyan-100 bg-gradient-to-r from-cyan-50 to-sky-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold tracking-wider text-cyan-600">
-                BIZPILOT / CASH FLOW
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                Cash Flow Management
-              </h1>
-
-              <p className="mt-2 text-gray-500">
-                {business?.name} · Track money received and spent
-              </p>
-            </div>
-
-            <Link
-              href="/"
-              className="whitespace-nowrap rounded-xl border border-cyan-200 bg-white px-5 py-2.5 text-sm font-semibold text-cyan-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-600 hover:text-white hover:shadow-md"
-            >
-              ← Back to Dashboard
-            </Link>
-          </div>
-           
-          <div className="mt-6 flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
+   <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Cash Flow" title="Cash Flow" subtitle={(business?.name ? business.name + " · Track money received and spent" : "Track money received and spent")} />
+        <div className="bp-card p-4 sm:p-5"><div className="mt-6 flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
               <select
                 value={period}
@@ -469,7 +444,7 @@ export default function CashFlowPage() {
             </div>
           </div>
 
-        </header>   
+               </div>   
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
 
             <div className="rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
@@ -648,7 +623,6 @@ export default function CashFlowPage() {
           Cash flow includes recorded customer payments and business expenses.
           Supplier purchases and payments are not yet included.
         </p>
-      </div>
 
       <style jsx global>{`
         @media print {
@@ -680,6 +654,6 @@ export default function CashFlowPage() {
         }
       `}</style>
 
-    </main>
+    </div>
   );
 }

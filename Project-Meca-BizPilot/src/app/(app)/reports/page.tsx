@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
+import { createClient } from "@/lib/supabase/client";
+import { notify } from "@/lib/toast";
+import { PageHeader } from "@/components/ui";
 import Link from "next/link";
-import Sidebar from "../../components/Sidebar";
 
 type Business = {
   id: string;
@@ -118,7 +119,8 @@ function getPeriodRange(
       businessId: string,
       selectedPeriod: string,
       customStart?: string,
-      customEnd?: string
+      customEnd?: string,
+      currencyCode?: string
     ) {
       setReportLoading(true);
       setError("");
@@ -131,12 +133,14 @@ function getPeriodRange(
     );
 
     // Load sales made during the selected period
-    const { data: salesData, error: salesError } = await supabase
+    let salesQuery = supabase
       .from("sales")
       .select(
         "id, sale_number, sold_at, currency, subtotal_minor, discount_minor, tax_minor, total_minor, amount_paid_minor"
       )
-      .eq("business_id", businessId)
+      .eq("business_id", businessId);
+    if (currencyCode) salesQuery = salesQuery.eq("currency", currencyCode);
+    const { data: salesData, error: salesError } = await salesQuery
       .gte("sold_at", range.start)
       .lt("sold_at", range.end)
       .order("sold_at", { ascending: false });
@@ -167,22 +171,26 @@ function getPeriodRange(
 
     // Load additional payments received during this period.
     // These may belong to sales made in earlier periods.
-    const { data: paymentsData, error: paymentsError } = await supabase
+    let paymentsQuery = supabase
       .from("customer_payments")
-      .select("id, sale_id, amount_minor, received_at")
-      .eq("business_id", businessId)
+      .select("id, sale_id, amount_minor, currency, received_at")
+      .eq("business_id", businessId);
+    if (currencyCode) paymentsQuery = paymentsQuery.eq("currency", currencyCode);
+    const { data: paymentsData, error: paymentsError } = await paymentsQuery
       .gte("received_at", range.start)
       .lt("received_at", range.end);
 
     if (paymentsError) throw paymentsError;
 
     setCustomerPayments((paymentsData || []) as CustomerPayment[]);
-    const { data: expensesData, error: expensesError } = await supabase
+    let expensesQuery = supabase
   .from("expenses")
   .select(
     "id, category, description, amount_minor, currency, payment_method, spent_at"
   )
-  .eq("business_id", businessId)
+  .eq("business_id", businessId);
+    if (currencyCode) expensesQuery = expensesQuery.eq("currency", currencyCode);
+    const { data: expensesData, error: expensesError } = await expensesQuery
   .gte("spent_at", range.start)
   .lt("spent_at", range.end)
   .order("spent_at", { ascending: false });
@@ -210,6 +218,7 @@ setExpenses((expensesData || []) as Expense[]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [period, setPeriod] = useState("month");
+  const [selectedCurrency, setSelectedCurrency] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [sales, setSales] = useState<Sale[]>([]);
@@ -218,6 +227,7 @@ setExpenses((expensesData || []) as Expense[]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
 
 const [reportLoading, setReportLoading] = useState(false);
+  const reportCurrency = selectedCurrency || business?.base_currency || "KES";
   const totalSalesValue = sales.reduce(
   (sum, sale) => sum + Number(sale.total_minor),
   0
@@ -542,7 +552,7 @@ function printReport() {
       }
 
       setBusiness(businessData);
-      await loadReportData(businessData.id, period);
+      await loadReportData(businessData.id, period, undefined, undefined, businessData.base_currency);
     } catch (err) {
       setError(
         err instanceof Error
@@ -555,7 +565,7 @@ function printReport() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
+   <div className="space-y-6">
     <style jsx global>{`
   @media print {
     body {
@@ -597,31 +607,7 @@ function printReport() {
   }
 `}</style>
       <div className="max-w-7xl mx-auto">
-          <header className="relative mb-8 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold tracking-wider text-indigo-600">
-                  BIZPILOT / REPORTS
-                </p>
-
-                <h1 className="mt-2 text-3xl font-bold text-[#0B1730]">
-                  Sales Reports
-                </h1>
-
-                <p className="mt-2 text-gray-500">
-                  {business?.name || "Your business"}
-                </p>
-              </div>
-
-              <Link
-                href="/"
-                className="whitespace-nowrap rounded-xl border border-indigo-200 bg-white px-5 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:text-white hover:shadow-md"
-              >
-                ← Back to Dashboard
-              </Link>
-            </div>
-          </header>
+          <PageHeader eyebrow="BizPilot / Reports" title="Sales Reports" subtitle={business?.name || "Your business"} />
         {loading && (
           <p className="text-gray-500">Loading reports...</p>
         )}
@@ -653,7 +639,7 @@ function printReport() {
                   setPeriod(selected);
 
                   if (selected !== "custom") {
-                    loadReportData(business.id, selected);
+                    loadReportData(business.id, selected, undefined, undefined, reportCurrency);
                   }
                 }}
                 className="border rounded-lg px-4 py-2"
@@ -662,6 +648,27 @@ function printReport() {
                 <option value="week">This week</option>
                 <option value="month">This month</option>
                 <option value="custom">Custom date range</option>
+              </select>
+              <label className="sr-only" htmlFor="report-currency">Report currency</label>
+              <select
+                id="report-currency"
+                value={reportCurrency}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSelectedCurrency(value);
+                  if (period !== "custom") {
+                    loadReportData(business.id, period, undefined, undefined, value);
+                  } else if (startDate && endDate) {
+                    loadReportData(business.id, "custom", startDate, endDate, value);
+                  }
+                }}
+                className="border rounded-lg px-4 py-2"
+              >
+                {Array.from(new Set([business.base_currency, "KES", "USD", "GBP", "EUR"])).map((code) => (
+                  <option key={code} value={code}>
+                    {code} only
+                  </option>
+                ))}
               </select>
               {period === "custom" && (
               <div className="flex flex-col sm:flex-row gap-3">
@@ -693,16 +700,16 @@ function printReport() {
                   type="button"
                   onClick={() => {
                     if (!startDate || !endDate) {
-                      alert("Please select both dates.");
+                      notify("Please select both dates.");
                       return;
                     }
 
                     if (startDate > endDate) {
-                      alert("Start date cannot be after end date.");
+                      notify("Start date cannot be after end date.");
                       return;
                     }
 
-                    loadReportData(business.id, "custom", startDate, endDate);
+                    loadReportData(business.id, "custom", startDate, endDate, reportCurrency);
                   }}
                   disabled={reportLoading}
                   className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 self-end"
@@ -725,7 +732,7 @@ function printReport() {
               disabled={reportLoading}
               className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              Download PDF
+              Print / Save PDF
             </button>
             </div>
           </div>
@@ -739,7 +746,7 @@ function printReport() {
               Total sales
             </p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
-              {formatReportMoney(totalSalesValue, business.base_currency)}
+              {formatReportMoney(totalSalesValue, reportCurrency)}
             </h3>
           </div>
 
@@ -748,7 +755,7 @@ function printReport() {
               Net sales (excluding tax)
             </p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
-              {formatReportMoney(totalSalesValue, business.base_currency)}
+              {formatReportMoney(netSales, reportCurrency)}
             </h3>
           </div>
 
@@ -757,7 +764,7 @@ function printReport() {
               Money collected
             </p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
-              {formatReportMoney(totalCollected, business.base_currency)}
+              {formatReportMoney(totalCollected, reportCurrency)}
             </h3>
           </div>
 
@@ -766,7 +773,7 @@ function printReport() {
               Cost of goods sold
             </p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
-              {formatReportMoney(totalCost, business.base_currency)}
+              {formatReportMoney(totalCost, reportCurrency)}
             </h3>
           </div>
 
@@ -775,7 +782,7 @@ function printReport() {
               Gross profit
             </p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-emerald-800">
-              {formatReportMoney(grossProfit, business.base_currency)}
+              {formatReportMoney(grossProfit, reportCurrency)}
             </h3>
           </div>
 
@@ -797,14 +804,14 @@ function printReport() {
             </p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-rose-700">
 
-              {formatReportMoney(totalExpenses, business.base_currency)}
+              {formatReportMoney(totalExpenses, reportCurrency)}
             </h3>
           </div>
 
           <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
             <p className="text-[11px] sm:text-sm font-semibold text-teal-700">Net profit after expenses</p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-teal-800">
-              {formatReportMoney(netProfit, business.base_currency)}
+              {formatReportMoney(netProfit, reportCurrency)}
             </h3>
             <p className="mt-2 text-xs text-gray-500">
               Gross profit minus business expenses
@@ -852,14 +859,14 @@ function printReport() {
                   <td className="p-3">
                     {formatReportMoney(
                       product.sales,
-                      business.base_currency
+                      reportCurrency
                     )}
                   </td>
 
                   <td className="p-3">
                     {formatReportMoney(
                       product.cost,
-                      business.base_currency
+                      reportCurrency
                     )}
                   </td>
                 </tr>
@@ -951,7 +958,7 @@ function printReport() {
                 <div className="flex justify-between text-sm mb-1">
                   <span>Sales</span>
                   <span>
-                    {formatReportMoney(item.sales, business.base_currency)}
+                    {formatReportMoney(item.sales, reportCurrency)}
                   </span>
                 </div>
                 <div className="bg-gray-100 rounded-full h-3">
@@ -969,7 +976,7 @@ function printReport() {
                 <div className="flex justify-between text-sm mb-1">
                   <span>Cost of Goods Sold (COGS)</span>
                   <span>
-                    {formatReportMoney(item.cost, business.base_currency)}
+                    {formatReportMoney(item.cost, reportCurrency)}
                   </span>
                 </div>
 
@@ -988,7 +995,7 @@ function printReport() {
                 <div className="flex justify-between text-sm mb-1">
                   <span>Expenses</span>
                   <span>
-                    {formatReportMoney(item.expenses, business.base_currency)}
+                    {formatReportMoney(item.expenses, reportCurrency)}
                   </span>
                 </div>
 
@@ -1006,7 +1013,7 @@ function printReport() {
                 <div className="flex justify-between text-sm mb-1">
                   <span>Net Profit</span>
                   <span className={item.netProfit < 0 ? "text-red-600" : "text-green-600"}>
-                    {formatReportMoney(item.netProfit, business.base_currency)}
+                    {formatReportMoney(item.netProfit, reportCurrency)}
                   </span>
                 </div>
                 <div className="bg-gray-100 rounded-full h-3">
@@ -1072,21 +1079,21 @@ function printReport() {
                 <td className="p-3">
                   {formatReportMoney(
                     product.sales,
-                    business.base_currency
+                    reportCurrency
                   )}
                 </td>
 
                 <td className="p-3">
                   {formatReportMoney(
                     product.cost,
-                    business.base_currency
+                    reportCurrency
                   )}
                 </td>
 
                 <td className="p-3 font-semibold">
                   {formatReportMoney(
                     product.profit,
-                    business.base_currency
+                    reportCurrency
                   )}
                 </td>
 
@@ -1131,7 +1138,7 @@ function printReport() {
               <td className="p-3">
                 {formatReportMoney(
                   product.profit,
-                  business.base_currency
+                  reportCurrency
                 )}
               </td>
 
@@ -1148,6 +1155,6 @@ function printReport() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

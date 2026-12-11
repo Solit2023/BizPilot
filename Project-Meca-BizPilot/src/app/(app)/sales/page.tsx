@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "../../lib/supabase/client";
-import Sidebar from "../../components/Sidebar";
+import { createClient } from "@/lib/supabase/client";
+import { PageHeader } from "@/components/ui";
 
 type Product = {
   id: string;
@@ -61,6 +61,7 @@ export default function SalesPage() {
   const [success, setSuccess] = useState("");
 
   const [selectedProductId, setSelectedProductId] = useState("");
+  const [productSearch, setProductSearch] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [customerId, setCustomerId] = useState("");
   const [showAddCustomer, setShowAddCustomer] = useState(false);
@@ -283,6 +284,45 @@ export default function SalesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Replay sales queued while offline, once the workspace is loaded and
+  // the browser is back online.
+  useEffect(() => {
+    if (!business || typeof navigator === "undefined" || !navigator.onLine) return;
+    let cancelled = false;
+    void (async () => {
+      const raw = window.localStorage.getItem("bizpilot-offline-sales");
+      if (!raw) return;
+      let queue: Array<Record<string, unknown>> = [];
+      try {
+        queue = JSON.parse(raw) as Array<Record<string, unknown>>;
+      } catch {
+        return;
+      }
+      const remaining: Array<Record<string, unknown>> = [];
+      let synced = 0;
+      for (const payload of queue) {
+        if (cancelled) break;
+        const { queuedAt, ...rpcPayload } = payload;
+        void queuedAt;
+        const { error } = await supabase.rpc("record_inventory_sale", rpcPayload);
+        if (error) {
+          remaining.push(payload);
+        } else {
+          synced += 1;
+        }
+      }
+      window.localStorage.setItem("bizpilot-offline-sales", JSON.stringify(remaining));
+      if (synced > 0 && !cancelled) {
+        await loadSalesData();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs when the workspace first loads (and on remounts while online).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [business?.id]);
+
   const formatMoney = (minor: number, currency: string) =>
     new Intl.NumberFormat(undefined, {
       style: "currency",
@@ -314,16 +354,26 @@ export default function SalesPage() {
 
   const paidMinor = Math.round(Number(amountPaid || 0) * 100);
   const balance = Math.max(0, total - paidMinor);
+  const changeMinor = Math.max(0, paidMinor - total);
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const filteredProducts = products.filter((product) => {
+    const term = productSearch.trim().toLowerCase();
+    if (!term) return true;
+    return (
+      product.name.toLowerCase().includes(term) ||
+      (product.sku ?? "").toLowerCase().includes(term)
+    );
+  });
 
-  function addToCart() {
+  function addToCart(override?: { productId: string; qty: number }) {
     setError("");
     setSuccess("");
 
     const product = products.find(
-      (p) => p.id === selectedProductId
+      (p) => p.id === (override?.productId ?? selectedProductId)
     );
 
-    const amount = Number(quantity);
+    const amount = override?.qty ?? Number(quantity);
 
     if (!product) {
       setError("Please select a product.");
@@ -584,30 +634,55 @@ export default function SalesPage() {
 
         if (
       !Number.isFinite(paidMinor) ||
-      paidMinor < 0 ||
-      paidMinor > total
+      paidMinor < 0
     ) {
-      setError("Amount paid must be between zero and the sale total.");
+      setError("Amount paid cannot be negative.");
       return;
     }
+
+    const salePayload = {
+      p_business_id: business.id,
+      p_items: cart.map((item) => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price_minor: item.unit_price_minor,
+      })),
+      p_customer_id: customerId || null,
+      p_discount_minor: discountMinor,
+      p_tax_minor: taxMinor,
+      p_amount_paid_minor: Math.min(paidMinor, total),
+      p_payment_method: paymentMethod,
+      p_notes: notes.trim() || null,
+    };
+
+    // Offline: queue the sale on this device and sync it when back online
+    // instead of losing the transaction.
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      try {
+        const raw = window.localStorage.getItem("bizpilot-offline-sales");
+        const queue = raw ? (JSON.parse(raw) as unknown[]) : [];
+        queue.push({ ...salePayload, queuedAt: new Date().toISOString() });
+        window.localStorage.setItem("bizpilot-offline-sales", JSON.stringify(queue));
+      } catch {
+        setError("You appear to be offline and this sale could not be queued on this device. Please reconnect and try again.");
+        return;
+      }
+      setSuccess("You are offline — this sale has been saved on this device and will sync automatically when the connection returns.");
+      setCart([]);
+      setCustomerId("");
+      setDiscount("");
+      setTax("");
+      setAmountPaid("");
+      setPaymentMethod("cash");
+      setNotes("");
+      return;
+    }
+
     setSaving(true);
 
     const { data, error: saleError } = await supabase.rpc(
       "record_inventory_sale",
-      {
-        p_business_id: business.id,
-        p_items: cart.map((item) => ({
-          product_id: item.product_id,
-          quantity: item.quantity,
-          unit_price_minor: item.unit_price_minor,
-        })),
-        p_customer_id: customerId || null,
-        p_discount_minor: discountMinor,
-        p_tax_minor: taxMinor,
-        p_amount_paid_minor: paidMinor,
-        p_payment_method: paymentMethod,
-        p_notes: notes.trim() || null,
-      }
+      salePayload
     );
 
     if (saleError) {
@@ -663,31 +738,8 @@ export default function SalesPage() {
 
   return (
  <>
-  <main className="min-h-screen bg-[#F5F7FB] p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">        
-        <header className="relative flex flex-wrap items-center justify-between gap-4 mb-8 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-sky-50 p-6 pr-16 shadow-sm">
-  <Sidebar />
-          <div>
-            <p className="text-sm text-blue-600 font-bold tracking-wider">
-              BIZPILOT / SALES
-            </p>
-
-            <h1 className="text-3xl font-bold text-[#0B1730] mt-2">
-              Sales Management
-            </h1>
-
-            <p className="text-gray-500 mt-2">
-              {business?.name || "Your business"}
-            </p>
-          </div>
-
-          <a
-            href="/"
-            className="h-fit rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-600 hover:text-white hover:shadow-md"
-          >
-            ← Back to dashboard
-          </a>
-        </header>
+ <div className="space-y-6">
+        <PageHeader eyebrow="BizPilot / Sales" title="Sales Management" subtitle={business?.name || "Your business"} />
         {error && (
           <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-5">
             {error}
@@ -774,50 +826,130 @@ export default function SalesPage() {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-
-                <label className="text-sm font-medium text-gray-700">
-                  Select product
-
-                  <select
-                    value={selectedProductId}
-                    onChange={(e) =>
-                      setSelectedProductId(e.target.value)
+              <div className="mb-6">
+                <label htmlFor="pos-product-search" className="bp-label">
+                  Search products or scan a barcode
+                </label>
+                <input
+                  id="pos-product-search"
+                  type="search"
+                  value={productSearch}
+                  autoFocus={false}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && filteredProducts.length > 0) {
+                      e.preventDefault();
+                      addToCart({
+                        productId: filteredProducts[0].id,
+                        qty: Number(quantity) || 1,
+                      });
                     }
-                    className="mt-1 w-full border rounded-lg p-3 bg-white"
+                  }}
+                  placeholder="Type a product name or SKU, then tap a product below"
+                  className="bp-input"
+                />
+
+                <div className="mt-3 grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="list" aria-label="Products">
+                  {filteredProducts.map((product) => {
+                    const outOfStock = Number(product.quantity_on_hand) <= 0;
+                    const selected = product.id === selectedProductId;
+                    return (
+                      <button
+                        key={product.id}
+                        type="button"
+                        disabled={outOfStock}
+                        onClick={() => {
+                          setSelectedProductId(product.id);
+                          addToCart({ productId: product.id, qty: Number(quantity) || 1 });
+                        }}
+                        aria-pressed={selected}
+                        className={`min-h-16 rounded-2xl border p-3 text-left transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+                          selected
+                            ? "border-brand-500 bg-brand-50 ring-1 ring-brand-500 dark:bg-emerald-500/10"
+                            : "border-slate-200 bg-white hover:border-brand-500/60 dark:border-white/10 dark:bg-navy-800"
+                        }`}
+                      >
+                        <span className="block truncate text-sm font-semibold text-navy-900 dark:text-white">{product.name}</span>
+                        <span className="mt-0.5 block text-xs text-slate-400">
+                          {outOfStock ? "Out of stock" : `${product.quantity_on_hand} ${product.unit} available`}
+                        </span>
+                        <span className="mt-1 block text-sm font-bold text-brand-600 dark:text-brand-500">
+                          {business ? formatMoney(Number(product.sale_price_minor), business.base_currency) : "—"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {filteredProducts.length === 0 && (
+                    <p className="col-span-full rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-white/5">
+                      No products match “{productSearch}”. Try a different name or SKU.
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                  <div>
+                    <label htmlFor="pos-product-select" className="bp-label">
+                      Selected product
+                    </label>
+                    <select
+                      id="pos-product-select"
+                      value={selectedProductId}
+                      onChange={(e) => setSelectedProductId(e.target.value)}
+                      className="bp-input"
+                    >
+                      {products.map((product) => (
+                        <option key={product.id} value={product.id}>
+                          {product.name} — {product.quantity_on_hand} {product.unit} available
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="pos-quantity" className="bp-label">
+                      Quantity
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        onClick={() => setQuantity((q) => String(Math.max(0.001, (Number(q) || 1) - 1)))}
+                        className="bp-btn-secondary min-h-12 w-12 px-0 text-lg font-bold"
+                      >
+                        −
+                      </button>
+                      <input
+                        id="pos-quantity"
+                        type="number"
+                        inputMode="decimal"
+                        min="0.001"
+                        step="0.001"
+                        value={quantity}
+                        onChange={(e) => setQuantity(e.target.value)}
+                        className="bp-input w-24 text-center"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() => setQuantity((q) => String((Number(q) || 0) + 1))}
+                        className="bp-btn-secondary min-h-12 w-12 px-0 text-lg font-bold"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => addToCart()}
+                    className="bp-btn-primary min-h-12"
                   >
-                    {products.map((product) => (
-                      <option key={product.id} value={product.id}>
-                        {product.name} — {product.quantity_on_hand} {product.unit} available
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-sm font-medium text-gray-700">
-                  Quantity
-
-                  <input
-                    type="number"
-                    min="0.001"
-                    step="0.001"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    className="mt-1 w-full border rounded-lg p-3"
-                  />
-                </label>
-
-                <button
-                  type="button"
-                  onClick={addToCart}
-                  className="self-end bg-[#0B1730] hover:bg-slate-800 text-white rounded-lg p-3 font-semibold"
-                >
-                  Add to sale
-                </button>
-
+                    Add to sale
+                  </button>
+                </div>
               </div>
 
-              <form onSubmit={recordSale}>
+              <form id="pos-sale-form" onSubmit={recordSale}>
 
                 <h3 className="font-semibold mb-3">
                   Sale items
@@ -828,7 +960,50 @@ export default function SalesPage() {
                     Your sale is empty. Select a product above.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto mb-6">
+                  <>
+                  <div className="mb-6 space-y-3 lg:hidden">
+                    {cart.map((item) => {
+                      const product = products.find((p) => p.id === item.product_id);
+                      if (!product) return null;
+                      return (
+                        <div key={item.product_id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-navy-900 dark:text-white">{product.name}</p>
+                              <p className="text-xs text-slate-400">
+                                {business ? formatMoney(item.unit_price_minor, business.base_currency) : "—"} × {item.quantity} {product.unit}
+                              </p>
+                            </div>
+                            <p className="shrink-0 font-bold tabular-nums text-navy-900 dark:text-white">
+                              {business ? formatMoney(Math.round(item.quantity * item.unit_price_minor), business.base_currency) : "—"}
+                            </p>
+                          </div>
+                          <div className="mt-3 flex items-center gap-2">
+                            <label className="text-sm font-medium text-slate-500" htmlFor={`cart-qty-${item.product_id}`}>Qty</label>
+                            <input
+                              id={`cart-qty-${item.product_id}`}
+                              type="number"
+                              inputMode="decimal"
+                              min="0.001"
+                              step="0.001"
+                              value={item.quantity}
+                              onChange={(e) => updateCartQuantity(item.product_id, e.target.value)}
+                              className="bp-input w-28"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeFromCart(item.product_id)}
+                              className="ml-auto min-h-12 rounded-xl px-4 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="overflow-x-auto mb-6 hidden lg:block">
                     <table className="w-full text-sm text-left">
                       <thead className="text-gray-500 border-b">
                         <tr>
@@ -912,6 +1087,7 @@ export default function SalesPage() {
                       </tbody>
                     </table>
                   </div>
+                  </>
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -991,13 +1167,36 @@ export default function SalesPage() {
 
                     <input
                       type="number"
+                      inputMode="decimal"
                       min="0"
                       step="0.01"
                       value={amountPaid}
                       onChange={(e) => setAmountPaid(e.target.value)}
                       placeholder="Enter amount received"
-                      className="mt-1 w-full border rounded-lg p-3"
+                      className="bp-input mt-1"
                     />
+                    <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Quick tender amounts">
+                      <button
+                        type="button"
+                        onClick={() => setAmountPaid((total / 100).toFixed(2))}
+                        className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold transition hover:border-brand-500 hover:text-brand-600 dark:border-white/15 dark:bg-navy-800"
+                      >
+                        Exact
+                      </button>
+                      {[100, 200, 500, 1000, 2000, 5000, 10000]
+                        .filter((v) => v * 100 > total)
+                        .slice(0, 3)
+                        .map((v) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => setAmountPaid(String(v))}
+                            className="min-h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold transition hover:border-brand-500 hover:text-brand-600 dark:border-white/15 dark:bg-navy-800"
+                          >
+                            {v.toLocaleString()}
+                          </button>
+                        ))}
+                    </div>
 
                     <span className="text-xs text-gray-500">
                       Enter zero if the entire sale is on credit.
@@ -1124,6 +1323,19 @@ export default function SalesPage() {
                     </span>
                   </div>
 
+                  {changeMinor > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="font-semibold text-emerald-700">
+                        Change to give customer
+                      </span>
+                      <span className="font-bold text-emerald-700">
+                        {business
+                          ? formatMoney(changeMinor, business.base_currency)
+                          : "—"}
+                      </span>
+                    </div>
+                  )}
+
                 </div>
 
                 <button
@@ -1135,6 +1347,29 @@ export default function SalesPage() {
                 </button>
 
               </form>
+
+              {cart.length > 0 && (
+                <div className="fixed inset-x-0 bottom-[4.75rem] z-30 px-4 pb-safe lg:hidden" aria-label="Sale summary">
+                  <div className="bp-card mx-auto flex max-w-lg items-center justify-between gap-3 p-3 shadow-2xl">
+                    <div className="min-w-0 pl-2">
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {cartItemCount} item{cartItemCount === 1 ? "" : "s"} in sale
+                      </p>
+                      <p className="truncate text-base font-bold tabular-nums text-navy-900 dark:text-white">
+                        {business ? formatMoney(total, business.base_currency) : "—"}
+                      </p>
+                    </div>
+                    <button
+                      type="submit"
+                      form="pos-sale-form"
+                      disabled={saving || loading}
+                      className="bp-btn-primary shrink-0"
+                    >
+                      {saving ? "Recording…" : "Complete sale"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </section>
@@ -1464,7 +1699,7 @@ export default function SalesPage() {
         </section>
 
       </div>
-    </main>
+    
     </>
   );
 }
