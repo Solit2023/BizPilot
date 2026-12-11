@@ -1,7 +1,39 @@
+
 @import "tailwindcss";
-:root { --navy: #0b1730; --navy-2: #142544; --emerald: #10b981; --muted: #64748b; }
-* { box-sizing: border-box; }
-body { margin: 0; background: #f5f7fb; color: #142033; font-family: Arial, Helvetica, sans-serif; }
+
+:root {
+  --navy: #0b1730;
+  --navy-2: #142544;
+  --emerald: #10b981;
+  --muted: #64748b;
+
+  --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-apple);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fb;
+  color: #142033;
+  font-family: var(--font-apple);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
 
 @keyframes workspaceSlideIn {
   from {
