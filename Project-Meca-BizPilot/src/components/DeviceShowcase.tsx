@@ -211,7 +211,7 @@ export default function DeviceShowcase() {
                 <span className="flex h-4 w-4 items-center justify-center rounded bg-emerald-500 text-[8px] font-black text-white">B</span>
                 <span className="text-[7px] font-bold text-white sm:text-[9px]">BizPilot</span>
               </div>
-              <p className="mt-4 text-[7px] text-slate-400 sm:text-[9px]">Today's sales</p>
+              <p className="mt-4 text-[7px] text-slate-400 sm:text-[9px]">Today&apos;s sales</p>
               <p className="text-[10px] font-bold text-white sm:text-sm">KSh 47,320</p>
               <div className="mt-3 space-y-2">
                 {actions.map((action) => (
