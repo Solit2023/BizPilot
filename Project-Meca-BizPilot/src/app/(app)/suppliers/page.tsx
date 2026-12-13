@@ -651,23 +651,23 @@ const fullyPaidSuppliers = supplierBalances.filter(
           ) : (
             <>
               <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border bg-gray-50 p-5">
-                  <p className="text-sm text-gray-500">Total Purchases</p>
-                  <p className="mt-2 text-xl font-bold">
+                <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Total Purchases</p>
+                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
                     {formatFinancialAmount(businessTotalPurchasesMinor)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border bg-gray-50 p-5">
-                  <p className="text-sm text-gray-500">Total Paid</p>
-                  <p className="mt-2 text-xl font-bold text-green-600">
+                <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Total Paid</p>
+                  <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                     {formatFinancialAmount(businessTotalPaidMinor)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border bg-gray-50 p-5">
-                  <p className="text-sm text-gray-500">Outstanding Debt</p>
-                  <p className="mt-2 text-xl font-bold text-red-600">
+                <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Outstanding Debt</p>
+                  <p className="mt-2 text-xl font-bold text-rose-600 dark:text-rose-400">
                     {formatFinancialAmount(businessOutstandingMinor)}
                   </p>
                 </div>
@@ -685,7 +685,7 @@ const fullyPaidSuppliers = supplierBalances.filter(
                 <div className="mb-8 overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b text-gray-500">
+                      <tr className="border-b text-slate-500 dark:text-slate-400">
                         <th className="p-3">Supplier</th>
                         <th className="p-3">Total Purchases</th>
                         <th className="p-3">Total Paid</th>
@@ -968,23 +968,23 @@ const fullyPaidSuppliers = supplierBalances.filter(
             ) : supplierFinancials ? (
               <>
                 <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div className="rounded-xl border bg-gray-50 p-5">
-                    <p className="text-sm text-gray-500">Total Purchases</p>
-                    <p className="mt-2 text-xl font-bold">
+                  <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Total Purchases</p>
+                    <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
                       {formatFinancialAmount(totalPurchasesMinor)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border bg-gray-50 p-5">
-                    <p className="text-sm text-gray-500">Total Paid</p>
-                    <p className="mt-2 text-xl font-bold text-green-600">
+                  <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Total Paid</p>
+                    <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">
                       {formatFinancialAmount(totalPaidMinor)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border bg-gray-50 p-5">
-                    <p className="text-sm text-gray-500">Outstanding Balance</p>
-                    <p className="mt-2 text-xl font-bold text-red-600">
+                  <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Outstanding Balance</p>
+                    <p className="mt-2 text-xl font-bold text-rose-600 dark:text-rose-400">
                       {formatFinancialAmount(outstandingMinor)}
                     </p>
                   </div>
@@ -1002,15 +1002,15 @@ const fullyPaidSuppliers = supplierBalances.filter(
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm">
-                        <thead>
-                          <tr className="border-b text-gray-500">
-                            <th className="p-3">Date</th>
-                            <th className="p-3">Purchase</th>
-                            <th className="p-3">Payment Method</th>
-                            <th className="p-3">Notes</th>
-                            <th className="p-3 text-right">Amount Paid</th>
-                          </tr>
-                        </thead>
+                      <thead>
+                        <tr className="border-b text-slate-500 dark:text-slate-400">
+                          <th className="p-3">Date</th>
+                          <th className="p-3">Purchase</th>
+                          <th className="p-3">Payment Method</th>
+                          <th className="p-3">Notes</th>
+                          <th className="p-3 text-right">Amount Paid</th>
+                        </tr>
+                      </thead>
 
                         <tbody>
                           {supplierFinancials.payments.map((payment) => {

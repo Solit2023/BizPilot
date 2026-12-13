@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#059669;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#047857;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="fg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d1fae5;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background rounded square -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#bg)"/>
+  <!-- Chart bars -->
+  <g fill="url(#fg)">
+    <rect x="120" y="280" width="64" height="180" rx="8"/>
+    <rect x="208" y="180" width="64" height="280" rx="8"/>
+    <rect x="296" y="330" width="64" height="130" rx="8"/>
+    <rect x="384" y="220" width="64" height="240" rx="8"/>
+  </g>
+  <!-- Currency symbol -->
+  <text x="256" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="96" font-weight="bold" fill="url(#fg)">KSh</text>
+</svg>

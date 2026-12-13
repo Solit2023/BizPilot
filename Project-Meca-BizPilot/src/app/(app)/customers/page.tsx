@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { confirmAction, notify } from "@/lib/toast";
 import { PageHeader } from "@/components/ui";
 import Link from "next/link";
+import ScrollReveal from "@/components/ScrollReveal";
 
 type Business = {
   id: string;
@@ -646,7 +647,9 @@ async function recordCustomerPayment() {
     return;
   }
 
-  if (Math.round(amount * 100) !== amount * 100) {
+  // Tolerance check: binary floats make e.g. 19.99 * 100 ===
+  // 1998.9999999999998, so strict equality would reject valid payments.
+  if (Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-8) {
     setError("Payment amount cannot have more than 2 decimal places.");
     return;
   }
@@ -844,6 +847,7 @@ async function viewCustomerHistory(customer: Customer) {
           </div>
         )}
 
+                <ScrollReveal>
                 <section className="bg-white border rounded-xl p-6 mb-8">
                   <h2 className="text-xl font-bold mb-5">
                     {editingCustomer ? "Edit customer" : "Add a customer"}
@@ -853,46 +857,46 @@ async function viewCustomerHistory(customer: Customer) {
                     onSubmit={saveCustomer}
                     className="grid grid-cols-1 md:grid-cols-2 gap-4"
                   >
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       Customer name *
                       <input
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Enter customer name"
-                        className="mt-1 w-full border rounded-lg p-3"
+                        className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                       />
                     </label>
 
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       Phone number
                       <input
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="e.g. 07XXXXXXXX"
-                        className="mt-1 w-full border rounded-lg p-3"
+                        className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                       />
                     </label>
 
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       Email address
                       <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="customer@example.com"
-                        className="mt-1 w-full border rounded-lg p-3"
+                        className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                       />
                     </label>
 
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       Notes
                       <input
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Optional customer notes"
-                        className="mt-1 w-full border rounded-lg p-3"
+                        className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                       />
                     </label>
 
@@ -920,21 +924,23 @@ async function viewCustomerHistory(customer: Customer) {
                     )}
                   </form>
                 </section>
+                </ScrollReveal>
 
+                <ScrollReveal>
                 <section className="bg-white border rounded-xl p-6 mb-6">
                   <h2 className="text-xl font-bold mb-2">
                     Customer Financial Reports
                   </h2>
 
-                  <p className="text-sm text-gray-500 mb-5">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
                     Business-wide purchases, payments and outstanding balances,
                     grouped by transaction currency.
                   </p>
 
                   {loadingCustomerReports ? (
-                    <p className="text-gray-500">Loading customer reports...</p>
+                    <p className="text-slate-500 dark:text-slate-400">Loading customer reports...</p>
                   ) : customerCurrencyReports.length === 0 ? (
-                    <p className="text-gray-500">
+                    <p className="text-slate-500 dark:text-slate-400">
                       No customer purchases available for reporting yet.
                     </p>
                   ) : (
@@ -942,43 +948,51 @@ async function viewCustomerHistory(customer: Customer) {
               {customerCurrencyReports.map((report) => (
                 <div
                   key={report.currency}
-                  className="rounded-lg border p-4"
+                  className="rounded-lg border border-slate-200 dark:border-white/10 p-4 bg-white dark:bg-navy-800/50"
                 >
-                  <h3 className="font-bold text-lg mb-4">
+                  <h3 className="font-bold text-lg mb-4 text-slate-900 dark:text-white">
                     {report.currency} Summary
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="rounded-lg bg-gray-50 p-3">
-                      <p className="text-sm text-gray-500">Total purchases</p>
-                      <p className="text-xl font-bold">
+                    <ScrollReveal key={`${report.currency}-purchases`} delay={0}>
+                    <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">Total purchases</p>
+                      <p className="text-xl font-bold text-slate-900 dark:text-white">
                         {report.purchases}
                       </p>
                     </div>
+                    </ScrollReveal>
 
-                    <div className="rounded-lg bg-gray-50 p-3">
-                      <p className="text-sm text-gray-500">Total spent</p>
-                      <p className="text-xl font-bold">
+                    <ScrollReveal key={`${report.currency}-spent`} delay={0.05}>
+                    <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">Total spent</p>
+                      <p className="text-xl font-bold text-slate-900 dark:text-white">
                         {formatCustomerMoney(report.spent, report.currency)}
                       </p>
                     </div>
+                    </ScrollReveal>
 
-                    <div className="rounded-lg bg-gray-50 p-3">
-                      <p className="text-sm text-gray-500">Total paid</p>
-                      <p className="text-xl font-bold">
+                    <ScrollReveal key={`${report.currency}-paid`} delay={0.1}>
+                    <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">Total paid</p>
+                      <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                         {formatCustomerMoney(report.paid, report.currency)}
                       </p>
                     </div>
+                    </ScrollReveal>
 
-                    <div className="rounded-lg bg-gray-50 p-3">
-                      <p className="text-sm text-gray-500">Outstanding balance</p>
-                      <p className="text-xl font-bold">
+                    <ScrollReveal key={`${report.currency}-outstanding`} delay={0.15}>
+                    <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">Outstanding balance</p>
+                      <p className="text-xl font-bold text-rose-600 dark:text-rose-400">
                         {formatCustomerMoney(
                           report.outstanding,
                           report.currency
                         )}
                       </p>
                     </div>
+                    </ScrollReveal>
                   </div>
                 </div>
               ))}
@@ -998,14 +1012,14 @@ async function viewCustomerHistory(customer: Customer) {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border-collapse">
                   <thead>
-                    <tr className="bg-gray-50 text-left">
-                      <th className="p-3 border">Customer</th>
-                      <th className="p-3 border">Currency</th>
-                      <th className="p-3 border">Purchases</th>
-                      <th className="p-3 border">Total spent</th>
-                      <th className="p-3 border">Total paid</th>
-                      <th className="p-3 border">Outstanding</th>
-                      <th className="p-3 border">Actions</th>
+                    <tr className="bg-slate-50 dark:bg-navy-800/50 text-left">
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Customer</th>
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Currency</th>
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Purchases</th>
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Total spent</th>
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Total paid</th>
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Outstanding</th>
+                      <th className="p-3 border border-slate-200 dark:border-white/10">Actions</th>
                     </tr>
                   </thead>
 
@@ -1067,12 +1081,14 @@ async function viewCustomerHistory(customer: Customer) {
             )}
           </div>
         </section>
+        </ScrollReveal>
 
-        <section className="bg-white border rounded-xl p-6">
+        <ScrollReveal>
+        <section className="bg-white border border-slate-200 dark:border-white/10 dark:bg-navy-800 rounded-xl p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
             <div>
-              <h2 className="text-xl font-bold">Customers</h2>
-              <p className="text-sm text-gray-500">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Customers</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {customers.length} registered customers
               </p>
             </div>
@@ -1082,13 +1098,13 @@ async function viewCustomerHistory(customer: Customer) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name, phone or email..."
-                className="border rounded-lg p-3 w-full md:w-80"
+                className="border border-slate-300 rounded-lg p-3 w-full md:w-80 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
               />
 
               <select
                 value={customerFilter}
                 onChange={(e) => setCustomerFilter(e.target.value)}
-                className="border rounded-lg p-3 w-full sm:w-52"
+                className="border border-slate-300 rounded-lg p-3 w-full sm:w-52 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
               >
                 <option value="all">All customers</option>
                 <option value="outstanding">Outstanding balance</option>
@@ -1099,9 +1115,9 @@ async function viewCustomerHistory(customer: Customer) {
           </div>
 
           {loading ? (
-            <p className="text-gray-500 py-6">Loading customers...</p>
+            <p className="text-slate-500 dark:text-slate-400 py-6">Loading customers...</p>
           ) : filteredCustomers.length === 0 ? (
-            <p className="text-gray-500 py-6">
+            <p className="text-slate-500 dark:text-slate-400 py-6">
               {search
                 ? "No customers match your search."
                 : "No customers registered yet. Add your first customer above."}
@@ -1111,7 +1127,7 @@ async function viewCustomerHistory(customer: Customer) {
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b text-gray-500">
+                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                     <th className="py-3 pr-4">Customer</th>
                     <th className="py-3 pr-4">Phone</th>
                     <th className="py-3 pr-4">Email</th>
@@ -1452,6 +1468,7 @@ async function viewCustomerHistory(customer: Customer) {
   </div>
 )}
         </section>
+        </ScrollReveal>
       </div>
   );
 }

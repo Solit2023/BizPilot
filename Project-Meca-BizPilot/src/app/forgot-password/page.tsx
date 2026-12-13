@@ -18,7 +18,14 @@ export default function ForgotPasswordPage() {
       const supabase = createClient();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         email.trim(),
-        { redirectTo: `${window.location.origin}/reset-password` }
+        {
+          // Route through the server-side confirm handler so the recovery
+          // link works on any device (no PKCE verifier required). Requires
+          // the Supabase recovery email template to link to
+          // /auth/confirm?token_hash={{ .TokenHash }}&type=recovery —
+          // see src/app/auth/confirm/route.ts.
+          redirectTo: `${window.location.origin}/auth/confirm?next=/reset-password`,
+        }
       );
       if (resetError) throw resetError;
       setSent(true);

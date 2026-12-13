@@ -18,7 +18,13 @@ export default function Toaster() {
       }, 4200);
     }
     function onConfirm(event: Event) {
-      setConfirm((event as CustomEvent<ConfirmDetail>).detail);
+      const detail = (event as CustomEvent<ConfirmDetail>).detail;
+      // Never drop a pending confirm unresolved: a superseded caller's
+      // promise would otherwise hang forever.
+      setConfirm((prev) => {
+        prev?.resolve(false);
+        return detail;
+      });
     }
     window.addEventListener("bp-toast", onToast);
     window.addEventListener("bp-confirm", onConfirm);

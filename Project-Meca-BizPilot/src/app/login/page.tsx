@@ -1,9 +1,15 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import { Eye, EyeOff } from "lucide-react";
+
+function safeNextPath(raw: string | null): string {
+  return raw && raw.startsWith("/") && !raw.startsWith("//")
+    ? raw
+    : "/dashboard";
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -11,6 +17,17 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [nextPath, setNextPath] = useState("/dashboard");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setNextPath(safeNextPath(params.get("next")));
+    if (params.get("error") === "verification_failed") {
+      setError(
+        "That sign-in link is invalid or has expired. Please sign in with your email and password."
+      );
+    }
+  }, []);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,13 +38,13 @@ export default function LoginPage() {
       const supabase = createClient();
 
       const { error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
 
       if (error) throw error;
 
-      window.location.assign("/");
+      window.location.assign(nextPath);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to sign in."
@@ -47,7 +64,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         },
       });
 

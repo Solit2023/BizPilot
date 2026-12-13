@@ -1,6 +1,11 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // This app lives in the nested Project-Meca-BizPilot/ directory of the
+  // repo; pin the tracing root so Next does not infer the repo root
+  // (which contains an unrelated lockfile/environment.yml).
+  outputFileTracingRoot: path.join(__dirname),
   images: {
     formats: ["image/avif", "image/webp"],
   },

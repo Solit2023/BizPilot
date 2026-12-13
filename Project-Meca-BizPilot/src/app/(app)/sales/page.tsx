@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PageHeader } from "@/components/ui";
+import ScrollReveal from "@/components/ScrollReveal";
 
 type Product = {
   id: string;
@@ -188,7 +189,7 @@ export default function SalesPage() {
 
       const saleIds = loadedSales.map((sale) => sale.id);
 
-      let paymentTotals: Record<string, number> = {};
+      const paymentTotals: Record<string, number> = {};
 
       if (saleIds.length > 0) {
         const { data: payments, error: paymentsError } = await supabase
@@ -300,8 +301,14 @@ export default function SalesPage() {
       }
       const remaining: Array<Record<string, unknown>> = [];
       let synced = 0;
-      for (const payload of queue) {
-        if (cancelled) break;
+      for (let i = 0; i < queue.length; i++) {
+        if (cancelled) {
+          // Preserve every unprocessed payload — otherwise writing
+          // `remaining` back would delete sales queued after this point.
+          remaining.push(...queue.slice(i));
+          break;
+        }
+        const payload = queue[i];
         const { queuedAt, ...rpcPayload } = payload;
         void queuedAt;
         const { error } = await supabase.rpc("record_inventory_sale", rpcPayload);
@@ -393,6 +400,20 @@ export default function SalesPage() {
       .filter((item) => item.product_id === product.id)
       .reduce((sum, item) => sum + item.quantity, 0);
 
+    // A sale has a single currency: never mix products priced in different
+    // currencies into one cart (minor units are not comparable across them).
+    const cartCurrencies = new Set(
+      cart
+        .map((item) => products.find((p) => p.id === item.product_id)?.currency)
+        .filter(Boolean)
+    );
+    if (product.currency && cartCurrencies.size > 0 && !cartCurrencies.has(product.currency)) {
+      setError(
+        `This sale already contains items in ${[...cartCurrencies][0]}. ${product.name} is priced in ${product.currency} — finish the current sale first or remove those items.`
+      );
+      return;
+    }
+
     if (
       existingQuantity + amount >
       Number(product.quantity_on_hand)
@@ -448,6 +469,13 @@ export default function SalesPage() {
       amount <= 0 ||
       Math.abs(amount * 1000 - Math.round(amount * 1000)) > 1e-8
     ) {
+      return;
+    }
+
+    if (amount > Number(product.quantity_on_hand)) {
+      setError(
+        `Only ${product.quantity_on_hand} ${product.unit} of ${product.name} in stock.`
+      );
       return;
     }
 
@@ -753,62 +781,73 @@ export default function SalesPage() {
         )}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5 mb-8">
 
-        <div className="group rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
-          <p className="text-xs sm:text-sm font-semibold text-blue-700">
-            Recorded sales
-          </p>
-          <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
-            {sales.length}
-          </p>
-        </div>
+        <ScrollReveal delay={0}>
+          <div className="group rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+            <p className="text-xs sm:text-sm font-semibold text-blue-700">
+              Recorded sales
+            </p>
+            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
+              {sales.length}
+            </p>
+          </div>
+        </ScrollReveal>
 
-        <div className="group rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-violet-300">
-          <p className="text-xs sm:text-sm font-semibold text-violet-700">
-            Sales value (last 30)
-          </p>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-[#0B1730] break-words">
-            {business
-              ? formatMoney(totalSales, business.base_currency)
-              : "—"}
-          </p>
-        </div>
+        <ScrollReveal delay={0.06}>
+          <div className="group rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-violet-300">
+            <p className="text-xs sm:text-sm font-semibold text-violet-700">
+              Sales value (last 30)
+            </p>
+            <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-[#0B1730] break-words">
+              {business
+                ? formatMoney(totalSales, business.base_currency)
+                : "—"}
+            </p>
+          </div>
+        </ScrollReveal>
 
-        <div className="group rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-          <p className="text-xs sm:text-sm font-semibold text-amber-700">
-            Outstanding balances (last 30)
-          </p>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-amber-800 break-words">
-            {business
-              ? formatMoney(outstandingTotal, business.base_currency)
-              : "—"}
-          </p>
-        </div>
+        <ScrollReveal delay={0.12}>
+          <div className="group rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+            <p className="text-xs sm:text-sm font-semibold text-amber-700">
+              Outstanding balances (last 30)
+            </p>
+            <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-amber-800 break-words">
+              {business
+                ? formatMoney(outstandingTotal, business.base_currency)
+                : "—"}
+            </p>
+          </div>
+        </ScrollReveal>
 
-        <div className="group rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-          <p className="text-xs sm:text-sm font-semibold text-emerald-700">
-            Total collected (last 30)
-          </p>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-emerald-800 break-words">
-            {business
-              ? formatMoney(totalCollected, business.base_currency)
-              : "—"}
-          </p>
-        </div>
+        <ScrollReveal delay={0.18}>
+          <div className="group rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+            <p className="text-xs sm:text-sm font-semibold text-emerald-700">
+              Total collected (last 30)
+            </p>
+            <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-emerald-800 break-words">
+              {business
+                ? formatMoney(totalCollected, business.base_currency)
+                : "—"}
+            </p>
+          </div>
+        </ScrollReveal>
 
-        <div className="group rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
-          <p className="text-xs sm:text-sm font-semibold text-cyan-700">
-            Collected today
-          </p>
-          <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-cyan-800 break-words">
-            {business
-              ? formatMoney(collectedToday, business.base_currency)
-              : "—"}
-          </p>
-        </div>
+        <ScrollReveal delay={0.24}>
+          <div className="group rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
+            <p className="text-xs sm:text-sm font-semibold text-cyan-700">
+              Collected today
+            </p>
+            <p className="mt-2 sm:mt-3 text-sm sm:text-2xl font-bold text-cyan-800 break-words">
+              {business
+                ? formatMoney(collectedToday, business.base_currency)
+                : "—"}
+            </p>
+          </div>
+        </ScrollReveal>
 
       </section>
 
-        <section className="bg-white border rounded-xl p-6 mb-8">
+        <ScrollReveal>
+         <section className="bg-white border rounded-xl p-6 mb-8">
 
           <h2 className="text-xl font-bold mb-2">
             Record a sale
@@ -874,7 +913,7 @@ export default function SalesPage() {
                           {outOfStock ? "Out of stock" : `${product.quantity_on_hand} ${product.unit} available`}
                         </span>
                         <span className="mt-1 block text-sm font-bold text-brand-600 dark:text-brand-500">
-                          {business ? formatMoney(Number(product.sale_price_minor), business.base_currency) : "—"}
+                          {business ? formatMoney(Number(product.sale_price_minor), product.currency || business.base_currency) : "—"}
                         </span>
                       </button>
                     );
@@ -1092,13 +1131,13 @@ export default function SalesPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                   <div>
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                       Customer (optional)
 
                       <select
                         value={customerId}
                         onChange={(e) => setCustomerId(e.target.value)}
-                        className="mt-1 w-full border rounded-lg p-3 bg-white"
+                        className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                       >
                         <option value="">Walk-in customer</option>
 
@@ -1113,17 +1152,17 @@ export default function SalesPage() {
                     <button
                       type="button"
                       onClick={() => setShowAddCustomer((previous) => !previous)}
-                      className="mt-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                      className="mt-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
                     >
                       {showAddCustomer ? "Cancel" : "+ Add New Customer"}
                     </button>
                   </div>
-                  <label className="text-sm font-medium text-gray-700">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Payment method
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="mt-1 w-full border rounded-lg p-3 bg-white"
+                      className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                     >
                       <option value="cash">Cash</option>
                       <option value="mpesa">M-Pesa</option>
@@ -1134,7 +1173,7 @@ export default function SalesPage() {
                     </select>
                   </label>
 
-                  <label className="text-sm font-medium text-gray-700">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Discount (%)
                     <input
                       type="number"
@@ -1144,11 +1183,11 @@ export default function SalesPage() {
                       value={discount}
                       onChange={(e) => setDiscount(e.target.value)}
                       placeholder="Enter discount percentage (e.g. 10)"
-                      className="mt-1 w-full border rounded-lg p-3"
+                      className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                     />
                   </label>
 
-                  <label className="text-sm font-medium text-gray-700">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Tax (%)
                     <input
                       type="number"
@@ -1158,11 +1197,11 @@ export default function SalesPage() {
                       value={tax}
                       onChange={(e) => setTax(e.target.value)}
                       placeholder="Enter tax percentage (e.g. 16)"
-                      className="mt-1 w-full border rounded-lg p-3"
+                      className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                     />
                   </label>
 
-                  <label className="text-sm font-medium text-gray-700">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Amount paid ({business?.base_currency || "KES"})
 
                     <input
@@ -1198,19 +1237,19 @@ export default function SalesPage() {
                         ))}
                     </div>
 
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       Enter zero if the entire sale is on credit.
                     </span>
                   </label>
 
-                  <label className="text-sm font-medium text-gray-700">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Notes (optional)
 
                     <input
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Additional sale details"
-                      className="mt-1 w-full border rounded-lg p-3"
+                      className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                     />
                   </label>
 
@@ -1373,13 +1412,15 @@ export default function SalesPage() {
             </>
           )}
         </section>
+        </ScrollReveal>
 
               {unassignedOutstandingSales.length > 0 && (
-        <section className="bg-white border border-amber-200 rounded-xl p-6">
-          <div className="mb-5">
-            <h2 className="text-xl font-bold text-gray-900">
-              Unassigned Outstanding Balances
-            </h2>
+        <ScrollReveal>
+          <section className="bg-white border border-amber-200 rounded-xl p-6">
+            <div className="mb-5">
+              <h2 className="text-xl font-bold text-gray-900">
+                Unassigned Outstanding Balances
+              </h2>
 
             <p className="text-sm text-gray-500 mt-1">
               These sales have unpaid balances but are not linked to a customer yet.
@@ -1599,8 +1640,10 @@ export default function SalesPage() {
                       </div>
                     )}
                   </section>
+              </ScrollReveal>
                 )}
-        <section className="bg-white border rounded-xl p-6">
+        <ScrollReveal>
+          <section className="bg-white border rounded-xl p-6">
 
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
@@ -1697,6 +1740,7 @@ export default function SalesPage() {
           )}
 
         </section>
+        </ScrollReveal>
 
       </div>
     

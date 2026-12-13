@@ -59,7 +59,7 @@ export default function OnboardingPage() {
       if (membershipError) throw membershipError;
 
       if (existingMembership) {
-        window.location.assign("/");
+        window.location.assign("/dashboard");
         return;
       }
 
@@ -76,7 +76,7 @@ export default function OnboardingPage() {
 
       if (workspaceError) throw workspaceError;
 
-      window.location.assign("/");
+      window.location.assign("/dashboard");
     } catch (err) {
       setError(
         err instanceof Error

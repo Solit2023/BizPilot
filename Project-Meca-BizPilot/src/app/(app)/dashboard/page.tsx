@@ -123,14 +123,14 @@ const modules = [
   },
 
   {
-  name: "Cash Flow",
-  description: "Track cash inflows and outflows",
-  href: "/cashflow",
-},
+    name: "Cash Flow",
+    description: "Track cash inflows and outflows",
+    href: "/cashflow",
+  },
 
 ];
 
-export default function Home() {
+export default function DashboardPage() {
     const [businessName, setBusinessName] = useState("Loading business...");
     const [baseCurrency, setBaseCurrency] = useState("KES");
     const [dashboardError, setDashboardError] = useState("");
@@ -151,13 +151,14 @@ export default function Home() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      if (!user) {
-        window.location.replace("/login");
+      if (userError) {
+        setDashboardError("Unable to verify your sign-in. Please try again.");
+        setLoadingInvoiceSummary(false);
         return;
       }
 
-      if (userError) {
-        setDashboardError("Unable to verify your sign-in. Please try again.");
+      if (!user) {
+        window.location.replace("/login");
         return;
       }
 
@@ -165,10 +166,13 @@ export default function Home() {
         .from("business_members")
         .select("business_id")
         .eq("user_id", user.id)
+        .order("created_at", { ascending: true })
+        .limit(1)
         .maybeSingle();
 
       if (membershipError) {
         setDashboardError("Unable to load your business workspace.");
+        setLoadingInvoiceSummary(false);
         return;
       }
 
@@ -185,6 +189,7 @@ export default function Home() {
 
       if (businessError || !businessData) {
         setDashboardError("Could not load your business information.");
+        setLoadingInvoiceSummary(false);
         return;
       }
 
@@ -198,13 +203,13 @@ export default function Home() {
         .eq("business_id", membership.business_id)
         .order("issued_at", { ascending: false });
 
+      // Do not bail out here: a failed invoice load must not blank the
+      // sales/expenses/inventory sections below.
       if (invoiceError) {
         setDashboardError("Could not load invoice information.");
-        setLoadingInvoiceSummary(false);
-        return;
+      } else {
+        setDashboardInvoices(invoiceData || []);
       }
-
-      setDashboardInvoices(invoiceData || []);
 
       const { data: paymentData, error: paymentError } = await supabase
         .from("invoice_payments")
@@ -213,36 +218,34 @@ export default function Home() {
 
       if (paymentError) {
         setDashboardError("Could not load invoice payment information.");
-        setLoadingInvoiceSummary(false);
-        return;
+      } else {
+        const paymentTotals = (paymentData || []).reduce<
+          Record<string, number>
+        >((totals, payment) => {
+          totals[payment.currency] =
+            (totals[payment.currency] || 0) + Number(payment.amount_minor);
+
+          return totals;
+        }, {});
+
+        setInvoicePaymentsTotal(
+          Object.entries(paymentTotals).map(([currency, amount]) => ({
+            currency,
+            amount,
+          }))
+        );
       }
 
-      const paymentTotals = (paymentData || []).reduce<
-        Record<string, number>
-      >((totals, payment) => {
-        totals[payment.currency] =
-          (totals[payment.currency] || 0) + Number(payment.amount_minor);
-
-        return totals;
-      }, {});
-
-      setInvoicePaymentsTotal(
-        Object.entries(paymentTotals).map(([currency, amount]) => ({
-          currency,
-          amount,
-        }))
-      );
-
-     const sevenDaysAgo = new Date();
+      const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
       sevenDaysAgo.setHours(0, 0, 0, 0);
 
-           const { data: salesData, error: salesError } = await supabase
-          .from("sales")
-          .select("id, sold_at, currency, total_minor, subtotal_minor, discount_minor, tax_minor")
-          .eq("business_id", membership.business_id)
-          .gte("sold_at", sevenDaysAgo.toISOString())
-          .order("sold_at", { ascending: false });
+            const { data: salesData, error: salesError } = await supabase
+        .from("sales")
+        .select("id, sold_at, currency, total_minor, subtotal_minor, discount_minor, tax_minor")
+        .eq("business_id", membership.business_id)
+        .gte("sold_at", sevenDaysAgo.toISOString())
+        .order("sold_at", { ascending: false });
 
         if (salesError) {
           setDashboardError("Could not load sales information.");
@@ -384,10 +387,12 @@ const todayExpenses = dashboardExpenses.filter((expense) => {
       maximumFractionDigits: 2,
     });
 
-      const reportCurrencies =
+  const reportCurrencies =
     todayBusinessCurrencies.length > 0
       ? todayBusinessCurrencies
       : [baseCurrency];
+
+  const otherCurrencies = reportCurrencies.filter((c) => c !== baseCurrency);
 
   const liveStats = [
     {
@@ -397,8 +402,8 @@ const todayExpenses = dashboardExpenses.filter((expense) => {
           (currency) =>
             `${currency} ${formatMoney(salesByCurrency[currency] || 0)}`
         )
-        .join(" · "),
-      note: `${todaySales.length} transactions today`,
+        .join(" \u00b7 "),
+      note: `${todaySales.length} transactions today${otherCurrencies.length ? ` \u00b7 +${otherCurrencies.join(", ")}` : ""}`,
     },
     {
       label: "Today's expenses",
@@ -407,7 +412,7 @@ const todayExpenses = dashboardExpenses.filter((expense) => {
           (currency) =>
             `${currency} ${formatMoney(expensesByCurrency[currency] || 0)}`
         )
-        .join(" · "),
+        .join(" \u00b7 "),
       note: `${todayExpenses.length} expenses today`,
     },
     {
@@ -420,7 +425,7 @@ const todayExpenses = dashboardExpenses.filter((expense) => {
                 (expensesByCurrency[currency] || 0)
             )}`
         )
-        .join(" · "),
+        .join(" \u00b7 "),
       note: "Sales less recorded expenses, by currency",
     },
     {
@@ -533,7 +538,6 @@ const financialBreakdown = financialCurrencies.map((currency) => {
   const lowStockItems = lowStockProducts.filter(
     (p) => Number(p.quantity_on_hand) <= Number(p.reorder_level)
   );
-  const otherCurrencies = reportCurrencies.filter((c) => c !== baseCurrency);
 
   const moduleIcons: Record<string, LucideIcon> = {
     "/sales": ShoppingCart,
@@ -570,7 +574,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
               Welcome back{ businessName && businessName !== "Loading business..." ? `, ${businessName}` : "" }
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
-              Here is what is happening in your shop today — sales, cash, stock and payments that need attention.
+              Here is what is happening in your shop today sales, cash, stock and payments that need attention.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -602,9 +606,9 @@ const financialBreakdown = financialCurrencies.map((currency) => {
           label="Today sales"
           icon={TrendingUp}
           tone="emerald"
-         trend={salesTrend}
+          trend={salesTrend}
           value={`${baseCurrency} ${formatMoney(todaySalesBase)}`}
-          note={`${todaySales.length} transactions today${otherCurrencies.length ? ` · +${otherCurrencies.join(", ")}` : ""}`}
+          note={`${todaySales.length} transactions today${otherCurrencies.length ? ` \u00b7 +${otherCurrencies.join(", ")}` : ""}`}
           href="/sales"
         />
         <StatCard
@@ -627,7 +631,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
           icon={Package}
           tone="amber"
           value={String(lowStockCount)}
-          note={lowStockCount ? "At or below reorder level — tap to restock" : "All stock levels healthy"}
+          note={lowStockCount ? "At or below reorder level tap to restock" : "All stock levels healthy"}
           href="/inventory"
         />
       </section>
@@ -660,7 +664,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                   {lowStockItems.length} product{lowStockItems.length === 1 ? "" : "s"} running low
                 </span>
                 <span className="mt-0.5 block text-sm text-amber-700 dark:text-amber-300">
-                  {lowStockItems.slice(0, 3).map((p) => p.name).join(", ")}{lowStockItems.length > 3 ? ` and ${lowStockItems.length - 3} more` : ""} — restock before you sell out.
+                  {lowStockItems.slice(0, 3).map((p) => p.name).join(", ")}{lowStockItems.length > 3 ? ` and ${lowStockItems.length - 3} more` : ""} restock before you sell out.
                 </span>
               </span>
             </Link>
@@ -745,7 +749,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                       </p>
                     ))
                   ) : (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Nothing outstanding — all paid.</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Nothing outstanding all paid.</p>
                   )}
                 </div>
               </article>
@@ -842,7 +846,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                     ))}
                     {item.loss > 0 && (
                       <p className="text-sm font-semibold text-rose-600 dark:text-rose-300">
-                        Loss {item.currency} {formatMoney(item.loss)} — costs exceeded sales this week.
+                        Loss {item.currency} {formatMoney(item.loss)} costs exceeded sales this week.
                       </p>
                     )}
                   </div>

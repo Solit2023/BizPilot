@@ -39,6 +39,12 @@ interface NavItem {
 
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
+    label: "Dashboard",
+    items: [
+      { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
     label: "Sell",
     items: [
       { name: "Sales", href: "/sales", icon: ShoppingCart },
@@ -65,7 +71,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 ];
 
 const MOBILE_TABS: { name: string; href: string; icon: LucideIcon }[] = [
-  { name: "Home", href: "/", icon: LayoutDashboard },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Stock", href: "/inventory", icon: Package },
   { name: "Invoices", href: "/invoices", icon: FileText },
 ];
@@ -107,7 +113,15 @@ function Logo({ compact = false }: { compact?: boolean }) {
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { business, userEmail } = useBusiness();
+  const { business, userEmail, loading: businessLoading, error: businessError } = useBusiness();
+
+  // Signed-in users without a workspace belong in onboarding, not on a
+  // dead app page (only the dashboard used to redirect them).
+  useEffect(() => {
+    if (!businessLoading && businessError === "No business workspace found.") {
+      router.replace("/onboarding");
+    }
+  }, [businessLoading, businessError, router]);
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dark, setDark] = useState(false);
@@ -285,12 +299,31 @@ export default function AppShell({ children }: { children: ReactNode }) {
   async function handleSignOut() {
     setSigningOut(true);
     const supabase = createClient();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut().catch((err) => ({
+      error: err as Error,
+    }));
+    if (error) {
+      setSigningOut(false);
+      return;
+    }
+    // Drop cached pages/assets so the next user on this device cannot be
+    // served the previous user's app shell from Cache Storage.
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("bizpilot-"))
+          .map((key) => caches.delete(key))
+      ).catch(() => undefined);
+    }
     router.push("/login");
     router.refresh();
   }
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? pathname === "/dashboard"
+      : pathname.startsWith(href);
   const alertCount = badges.lowStock + badges.overdue;
 
   function navLink(item: NavItem, expanded: boolean) {
@@ -327,9 +360,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
   function drawerNav() {
     return (
       <nav className="space-y-5" aria-label="Main navigation">
-        <div className="space-y-1">
-          {navLink({ name: "Overview", href: "/", icon: LayoutDashboard }, true)}
-        </div>
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
@@ -392,13 +422,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
           {collapsed ? (
             <div className="space-y-1">
-              {navLink({ name: "Overview", href: "/", icon: LayoutDashboard }, false)}
               {NAV_GROUPS.flatMap((g) => g.items).map((item) => navLink(item, false))}
               <div className="pt-2">{navLink({ name: "Settings", href: "/settings", icon: Settings }, false)}</div>
             </div>
           ) : (
             <>
-              <div className="space-y-1">{navLink({ name: "Overview", href: "/", icon: LayoutDashboard }, true)}</div>
               <div className="mt-6 space-y-6">
                 {NAV_GROUPS.map((group) => (
                   <div key={group.label}>
@@ -503,7 +531,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             >
               <Menu size={22} aria-hidden />
             </button>
-            <Link href="/" className="lg:hidden" aria-label="BizPilot home">
+            <Link href="/dashboard" className="lg:hidden" aria-label="BizPilot home">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-lg font-black text-white">B</span>
             </Link>
             <div className="min-w-0 lg:hidden">

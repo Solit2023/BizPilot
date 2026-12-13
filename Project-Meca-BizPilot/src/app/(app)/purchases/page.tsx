@@ -60,7 +60,7 @@ export default function PurchasesPage() {
 
   const [supplierId, setSupplierId] = useState("");
   const [lines, setLines] = useState<PurchaseLine[]>([
-    { product_id: "", quantity: "1", unit_cost: "0" },
+    { product_id: "", quantity: "1", unit_cost: "" },
   ]);
 
   const [amountPaid, setAmountPaid] = useState("0");
@@ -213,7 +213,7 @@ export default function PurchasesPage() {
   function addLine() {
     setLines((current) => [
       ...current,
-      { product_id: "", quantity: "1", unit_cost: "0" },
+      { product_id: "", quantity: "1", unit_cost: "" },
     ]);
   }
 
@@ -642,98 +642,99 @@ async function recordSupplierPayment(
                     >
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
 
-                        <div className="md:col-span-2">
-                          <label className="mb-1 block text-sm font-medium">
-                            Product *
-                          </label>
+                      <div className="md:col-span-2">
+                        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                          Product *
+                        </label>
 
-                          <select
-                            required
-                            value={line.product_id}
-                            onChange={(e) =>
-                              selectProduct(index, e.target.value)
+                        <select
+                          required
+                          value={line.product_id}
+                          onChange={(e) =>
+                            selectProduct(index, e.target.value)
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-white/15 dark:bg-navy-900 dark:text-white"
+                        >
+                          <option value="">Select product</option>
+
+                          {products.map((product) => (
+                            <option
+                              key={product.id}
+                              value={product.id}
+                            >
+                              {product.name}
+                              {product.sku ? ` (${product.sku})` : ""}
+                            </option>
+                          ))}
+                        </select>
+
+                        {line.product_id && (
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            Current stock:{" "}
+                            {
+                              products.find(
+                                (p) => p.id === line.product_id
+                              )?.quantity_on_hand
+                            }{" "}
+                            {
+                              products.find(
+                                (p) => p.id === line.product_id
+                              )?.unit
                             }
-                            className="w-full rounded-lg border bg-white px-3 py-2"
-                          >
-                            <option value="">Select product</option>
-
-                            {products.map((product) => (
-                              <option
-                                key={product.id}
-                                value={product.id}
-                              >
-                                {product.name}
-                                {product.sku ? ` (${product.sku})` : ""}
-                              </option>
-                            ))}
-                          </select>
-
-                          {line.product_id && (
-                            <p className="mt-1 text-xs text-gray-500">
-                              Current stock:{" "}
-                              {
-                                products.find(
-                                  (p) => p.id === line.product_id
-                                )?.quantity_on_hand
-                              }{" "}
-                              {
-                                products.find(
-                                  (p) => p.id === line.product_id
-                                )?.unit
-                              }
-                            </p>
-                          )}
-                        </div>
-
-                        <div>
-                          <label className="mb-1 block text-sm font-medium">
-                            Quantity *
-                          </label>
-
-                          <input
-                            required
-                            type="number"
-                            min="0.001"
-                            step="0.001"
-                            value={line.quantity}
-                            onChange={(e) =>
-                              updateLine(index, "quantity", e.target.value)
-                            }
-                            className="w-full rounded-lg border px-3 py-2"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="mb-1 block text-sm font-medium">
-                            Unit Cost ({currency}) *
-                          </label>
-
-                          <input
-                            required
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={line.unit_cost}
-                            onChange={(e) =>
-                              updateLine(index, "unit_cost", e.target.value)
-                            }
-                            className="w-full rounded-lg border px-3 py-2"
-                          />
-                        </div>
+                          </p>
+                        )}
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between">
-                        <p className="text-sm text-gray-600">
-                          Line total:{" "}
-                          <strong>
-                            {formatMoney(
-                              Math.round(
-                                Number(line.quantity) *
-                                Math.round(Number(line.unit_cost) * 100)
-                              ) || 0
-                            )}
-                          </strong>
-                        </p>
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                          Quantity *
+                        </label>
+
+                        <input
+                          required
+                          type="number"
+                          min="0.001"
+                          step="0.001"
+                          value={line.quantity}
+                          onChange={(e) =>
+                            updateLine(index, "quantity", e.target.value)
+                          }
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                          Unit Cost ({currency}) *
+                        </label>
+
+                        <input
+                          required
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          placeholder="e.g. 150.00"
+                          value={line.unit_cost}
+                          onChange={(e) =>
+                            updateLine(index, "unit_cost", e.target.value)
+                          }
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between">
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        Line total:{" "}
+                        <strong>
+                          {formatMoney(
+                            Math.round(
+                              Number(line.quantity) *
+                              Math.round(Number(line.unit_cost) * 100)
+                            ) || 0
+                          )}
+                        </strong>
+                      </p>
 
                         {lines.length > 1 && (
                           <button
@@ -756,8 +757,8 @@ async function recordSupplierPayment(
                 )}
               </div>
 
-              <div className="rounded-lg bg-blue-50 p-4">
-                <div className="flex justify-between text-lg font-semibold">
+              <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-4">
+                <div className="flex justify-between text-lg font-semibold text-slate-900 dark:text-white">
                   <span>Purchase Total</span>
                   <span>{formatMoney(purchaseTotalMinor)}</span>
                 </div>
@@ -766,7 +767,7 @@ async function recordSupplierPayment(
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium">
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                     Amount Paid ({currency})
                   </label>
 
@@ -776,12 +777,12 @@ async function recordSupplierPayment(
                     step="0.01"
                     value={amountPaid}
                     onChange={(e) => setAmountPaid(e.target.value)}
-                    className="w-full rounded-lg border px-3 py-2"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium">
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                     Payment Method
                   </label>
 

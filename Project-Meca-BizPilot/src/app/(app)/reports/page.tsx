@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { notify } from "@/lib/toast";
 import { PageHeader } from "@/components/ui";
 import Link from "next/link";
+import ScrollReveal from "@/components/ScrollReveal";
 
 type Business = {
   id: string;
@@ -51,6 +52,14 @@ type Expense = {
   payment_method: string;
   spent_at: string;
 };
+
+/** Local YYYY-MM-DD bucket key. (toISOString().slice(0,10) is UTC and
+ *  shifts early-morning local sales into the previous trend day.) */
+function localDateKey(value: string) {
+  const date = new Date(value);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 function getPeriodRange(
   period: string,
@@ -171,11 +180,11 @@ function getPeriodRange(
 
     // Load additional payments received during this period.
     // These may belong to sales made in earlier periods.
-    let paymentsQuery = supabase
+    const paymentsQuery = supabase
       .from("customer_payments")
-      .select("id, sale_id, amount_minor, currency, received_at")
+      .select("id, sale_id, amount_minor, received_at")
       .eq("business_id", businessId);
-    if (currencyCode) paymentsQuery = paymentsQuery.eq("currency", currencyCode);
+    // Note: currency filter removed as customer_payments may not have currency column
     const { data: paymentsData, error: paymentsError } = await paymentsQuery
       .gte("received_at", range.start)
       .lt("received_at", range.end);
@@ -278,9 +287,7 @@ const profitabilityTrend = (() => {
   > = {};
 
   sales.forEach((sale) => {
-    const date = new Date(sale.sold_at)
-      .toISOString()
-      .slice(0, 10);
+    const date = localDateKey(sale.sold_at);
 
     if (!grouped[date]) {
       grouped[date] = {
@@ -299,9 +306,7 @@ const profitabilityTrend = (() => {
   const saleDates: Record<string, string> = {};
 
   sales.forEach((sale) => {
-    saleDates[sale.id] = new Date(sale.sold_at)
-      .toISOString()
-      .slice(0, 10);
+    saleDates[sale.id] = localDateKey(sale.sold_at);
   });
 
   saleItems.forEach((item) => {
@@ -314,9 +319,7 @@ const profitabilityTrend = (() => {
   });
 
   expenses.forEach((expense) => {
-    const date = new Date(expense.spent_at)
-      .toISOString()
-      .slice(0, 10);
+    const date = localDateKey(expense.spent_at);
 
     if (!grouped[date]) {
       grouped[date] = {
@@ -588,6 +591,11 @@ function printReport() {
       box-shadow: none !important;
     }
 
+    .report-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
     section,
     table,
     tr {
@@ -609,7 +617,7 @@ function printReport() {
       <div className="max-w-7xl mx-auto">
           <PageHeader eyebrow="BizPilot / Reports" title="Sales Reports" subtitle={business?.name || "Your business"} />
         {loading && (
-          <p className="text-gray-500">Loading reports...</p>
+          <p className="text-slate-500 dark:text-slate-400">Loading reports...</p>
         )}
 
         {error && (
@@ -620,14 +628,15 @@ function printReport() {
 
         {!loading && !error && business && (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border p-6">
+          <ScrollReveal className="report-reveal">
+          <div className="bg-white rounded-xl border p-6 dark:bg-navy-800 dark:border-white/10">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold">
+                <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
                   Sales overview
                 </h2>
 
-                <p className="text-gray-500 mt-1">
+                <p className="text-slate-500 dark:text-slate-400 mt-1">
                   Choose a reporting period.
                 </p>
               </div>
@@ -642,7 +651,7 @@ function printReport() {
                     loadReportData(business.id, selected, undefined, undefined, reportCurrency);
                   }
                 }}
-                className="border rounded-lg px-4 py-2"
+                className="border border-slate-300 rounded-lg px-4 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
               >
                 <option value="day">Today</option>
                 <option value="week">This week</option>
@@ -662,7 +671,7 @@ function printReport() {
                     loadReportData(business.id, "custom", startDate, endDate, value);
                   }
                 }}
-                className="border rounded-lg px-4 py-2"
+                className="border border-slate-300 rounded-lg px-4 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
               >
                 {Array.from(new Set([business.base_currency, "KES", "USD", "GBP", "EUR"])).map((code) => (
                   <option key={code} value={code}>
@@ -673,26 +682,26 @@ function printReport() {
               {period === "custom" && (
               <div className="flex flex-col sm:flex-row gap-3">
                 <div>
-                  <label className="block text-sm text-gray-600 mb-1">
+                  <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">
                     Start date
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="border rounded-lg px-3 py-2"
+                    className="border border-slate-300 rounded-lg px-3 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm text-gray-600 mb-1">
+                  <label className="block text-sm text-slate-600 dark:text-slate-400 mb-1">
                     End date
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="border rounded-lg px-3 py-2"
+                    className="border border-slate-300 rounded-lg px-3 py-2 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                   />
                 </div>
 
@@ -736,11 +745,13 @@ function printReport() {
             </button>
             </div>
           </div>
+          </ScrollReveal>
             {reportLoading ? (
-    <p className="text-gray-500">Loading report data...</p>
+    <p className="text-slate-500 dark:text-slate-400">Loading report data...</p>
   ) : (      
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
 
+          <ScrollReveal className="report-reveal" delay={0}>
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-indigo-300">
             <p className="text-[11px] sm:text-sm font-semibold text-indigo-700">
               Total sales
@@ -749,7 +760,9 @@ function printReport() {
               {formatReportMoney(totalSalesValue, reportCurrency)}
             </h3>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.06}>
           <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-indigo-300">
             <p className="text-[11px] sm:text-sm font-semibold text-indigo-700">
               Net sales (excluding tax)
@@ -758,7 +771,9 @@ function printReport() {
               {formatReportMoney(netSales, reportCurrency)}
             </h3>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.12}>
           <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
             <p className="text-[11px] sm:text-sm font-semibold text-blue-700">
               Money collected
@@ -767,7 +782,9 @@ function printReport() {
               {formatReportMoney(totalCollected, reportCurrency)}
             </h3>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.18}>
           <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
             <p className="text-[11px] sm:text-sm font-semibold text-amber-700">
               Cost of goods sold
@@ -776,7 +793,9 @@ function printReport() {
               {formatReportMoney(totalCost, reportCurrency)}
             </h3>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.24}>
           <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
             <p className="text-[11px] sm:text-sm font-semibold text-emerald-700">
               Gross profit
@@ -785,19 +804,23 @@ function printReport() {
               {formatReportMoney(grossProfit, reportCurrency)}
             </h3>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.3}>
           <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-cyan-300">
             <p className="text-[11px] sm:text-sm font-semibold text-cyan-700">
               Gross profit margin
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730]">
+            <h3 className="mt-2 text-sm sm:text-xl font-bold text-slate-900 dark:text-white">
               {grossProfitMargin.toFixed(2)}%
             </h3>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Profit as a percentage of net sales
             </p>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.36}>
           <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
             <p className="text-[11px] sm:text-sm font-semibold text-rose-700">
               Total business expenses
@@ -807,36 +830,39 @@ function printReport() {
               {formatReportMoney(totalExpenses, reportCurrency)}
             </h3>
           </div>
+          </ScrollReveal>
 
+          <ScrollReveal className="report-reveal" delay={0.42}>
           <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
             <p className="text-[11px] sm:text-sm font-semibold text-teal-700">Net profit after expenses</p>
             <h3 className="mt-2 text-sm sm:text-xl font-bold text-teal-800">
               {formatReportMoney(netProfit, reportCurrency)}
             </h3>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Gross profit minus business expenses
             </p>
           </div>
+          </ScrollReveal>
 
         </section>
-
 
   )}
     {!reportLoading && (
   <div className="space-y-6">
-    <div className="bg-white border rounded-xl p-6">
-      <h2 className="text-xl font-semibold mb-4">
+    <ScrollReveal className="report-reveal">
+    <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+      <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">
         Best-selling products
       </h2>
 
       {bestSellingProducts.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-slate-500 dark:text-slate-400">
           No product sales found for this period.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-gray-50 text-gray-600">
+            <thead className="bg-slate-50 dark:bg-navy-800/50 text-slate-600 dark:text-slate-400">
               <tr>
                 <th className="p-3">Product</th>
                 <th className="p-3">Quantity sold</th>
@@ -876,15 +902,17 @@ function printReport() {
         </div>
       )}
     </div>
-    <div className="bg-white border rounded-xl p-6">
-      <h2 className="text-xl font-semibold mb-4">
+    </ScrollReveal>
+    <ScrollReveal className="report-reveal">
+    <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+      <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">
         Expenses by Category
       </h2>
 
-        {expensesByCategory.length === 0 ? (
-        <p className="text-gray-500">
-        No expenses found for this period.
-        </p>
+      {expensesByCategory.length === 0 ? (
+      <p className="text-slate-500 dark:text-slate-400">
+      No expenses found for this period.
+      </p>
   ) : (
     <div className="space-y-4">
       {expensesByCategory.map((item) => {
@@ -896,17 +924,17 @@ function printReport() {
         return (
           <div key={item.category}>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium text-gray-700">
+              <span className="font-medium text-slate-700 dark:text-slate-200">
                 {item.category}
               </span>
 
-              <span className="text-gray-600">
-                {formatReportMoney(item.amount, business?.base_currency || "KES")}
+              <span className="text-slate-600 dark:text-slate-400">
+                {formatReportMoney(item.amount, reportCurrency)}
                 {" "}({percentage.toFixed(1)}%)
               </span>
             </div>
 
-            <div className="w-full bg-gray-100 rounded-full h-3">
+            <div className="w-full bg-slate-100 dark:bg-navy-700 rounded-full h-3">
               <div
                 className="bg-blue-600 h-3 rounded-full"
                 style={{ width: `${percentage}%` }}
@@ -918,13 +946,15 @@ function printReport() {
     </div>
   )}
     </div>
-    <div className="bg-white border rounded-xl p-6">
-  <h2 className="text-xl font-semibold mb-4">
+    </ScrollReveal>
+    <ScrollReveal className="report-reveal">
+    <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+  <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">
     Profitability Trend
   </h2>
 
   {profitabilityTrend.length === 0 ? (
-    <p className="text-gray-500">
+    <p className="text-slate-500 dark:text-slate-400">
       No sales or expenses found for this period.
     </p>
   ) : (
@@ -941,8 +971,8 @@ function printReport() {
         );
 
         return profitabilityTrend.map((item) => (
-          <div key={item.date} className="border-b pb-4">
-            <h3 className="font-semibold text-gray-700 mb-3">
+          <div key={item.date} className="border-b border-slate-200 dark:border-white/10 pb-4">
+            <h3 className="font-semibold text-slate-700 dark:text-slate-200 mb-3">
               {new Date(item.date + "T00:00:00").toLocaleDateString(
                 undefined,
                 {
@@ -1034,27 +1064,29 @@ function printReport() {
     </div>
   )}
 </div>
+    </ScrollReveal>
   </div>
 )}
 
   {!reportLoading && (
-  <div className="bg-white border rounded-xl p-6">
-    <h2 className="text-xl font-semibold mb-2">
+  <ScrollReveal className="report-reveal">
+  <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+    <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">
       Product profitability
     </h2>
 
-    <p className="text-sm text-gray-500 mb-4">
+    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
       Products ranked by gross profit after allocated discounts.
     </p>
 
     {productProfitability.length === 0 ? (
-      <p className="text-gray-500">
+      <p className="text-slate-500 dark:text-slate-400">
         No product profitability data available for this period.
       </p>
     ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
-          <thead className="bg-gray-50 text-gray-600">
+          <thead className="bg-slate-50 dark:bg-navy-800/50 text-slate-600 dark:text-slate-400">
             <tr>
               <th className="p-3">Product</th>
               <th className="p-3">Quantity</th>
@@ -1107,20 +1139,22 @@ function printReport() {
       </div>
     )}
   </div>
+  </ScrollReveal>
 )}
 {!reportLoading && lowestProfitProducts.length > 0 && (
-  <div className="bg-white border rounded-xl p-6">
-    <h2 className="text-xl font-semibold mb-2">
+  <ScrollReveal className="report-reveal">
+  <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+    <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">
       Lowest-profit products
     </h2>
 
-    <p className="text-sm text-gray-500 mb-4">
+    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
       Products ranked from lowest to highest gross profit.
     </p>
 
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-left">
-        <thead className="bg-gray-50 text-gray-600">
+        <thead className="bg-slate-50 dark:bg-navy-800/50 text-slate-600 dark:text-slate-400">
           <tr>
             <th className="p-3">Product</th>
             <th className="p-3">Gross profit</th>
@@ -1151,6 +1185,7 @@ function printReport() {
       </table>
     </div>
   </div>
+  </ScrollReveal>
 )}
           </div>
         )}

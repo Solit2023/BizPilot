@@ -1,0 +1,191 @@
+---
+title: "KRA compliance for small retailers: TIMS, eTIMS, and staying on the right side of tax"
+date: "2026-03-05"
+description: "Kenya Revenue Authority compliance doesn't have to be a headache. Understanding TIMS, eTIMS, and your obligations as a small retailer keeps you focused on business — not audits."
+tags: ["tax", "kra", "compliance", "tims", "etims"]
+coverImage: "/images/blog/kra-compliance.jpg"
+readingTime: "9 min read"
+---
+
+Tax compliance in Kenya has changed. Fast.
+
+If you're still issuing handwritten receipts or using a non-compliant POS, you're exposed. The Kenya Revenue Authority (KRA) has made it clear: **every transaction must be transmitted to TIMS/eTIMS in real-time.**
+
+This guide breaks down what you need to know — in plain English.
+
+## The compliance timeline (what you need to know)
+
+| Date | Requirement | Who it affects |
+|------|-------------|----------------|
+| **2021** | TIMS (Tax Invoice Management System) mandatory for VAT-registered | Annual turnover ≥ KSh 5M |
+| **2023** | eTIMS (electronic TIMS) rollout begins | All VAT-registered |
+| **2024** | eTIMS mandatory for all VAT-registered | Turnover ≥ KSh 5M |
+| **2025** | **eTIMS mandatory for ALL businesses** | **Turnover ≥ KSh 500K** |
+
+**Key takeaway:** If your annual turnover is **KSh 500,000 or more**, you **must** be on eTIMS-compliant invoicing as of 2025. That's roughly **KSh 42,000/month** — well within reach of most established dukas.
+
+## What is TIMS vs eTIMS?
+
+| Feature | TIMS (legacy) | eTIMS (current) |
+|---------|---------------|-----------------|
+| **Transmission** | Batch (end of day) | **Real-time** (per transaction) |
+| **Device** | ETR (Electronic Tax Register) | **Software-based** (POS, mobile, web) |
+| **Invoice format** | Physical receipt only | **Digital + QR code** |
+| **Verification** | Manual | **KRA portal / USSD** |
+| **Offline support** | Limited | **Queue + sync** |
+
+**eTIMS is software-first.** You don't need a separate ETR device — your POS *is* the compliant device, provided it's KRA-approved.
+
+## What eTIMS compliance actually requires
+
+### 1. Real-time invoice transmission
+Every sale (cash, M-Pesa, card, credit) must be sent to KRA **at the moment of sale**. No end-of-day batches.
+
+### 2. QR code on every receipt
+Every invoice must have a QR code containing:
+- Seller PIN (KRA PIN)
+- Buyer PIN (if B2B)
+- Invoice number
+- Date/time
+- Total amount
+- Tax breakdown
+
+Customer scans → KRA portal shows verified invoice.
+
+### 3. Invoice numbering
+Sequential, no gaps. If invoice 001, 002, 004 exist → 003 must be explained (voided, not deleted).
+
+### 4. Tax breakdown
+Every invoice must show:
+- VAT (16%) separate from total
+- Zero-rated items marked
+- Exempt items marked
+- Non-VAT items (if not VAT registered)
+
+### 5. Data retention
+Minimum 5 years. Digital storage accepted (cloud, local backup).
+
+## What this means for your POS choice
+
+**Your POS must:**
+- [ ] Be on KRA's approved eTIMS vendor list
+- [ ] Transmit invoices in real-time (not batch)
+- [ ] Generate QR codes on receipts
+- [ ] Handle offline queue (internet down = queue locally, sync when up)
+- [ ] Support voids/refunds with audit trail
+- [ ] Export data for KRA audit (CSV/JSON)
+- [ ] Handle multi-currency (KES/USD/GBP/EUR) with correct VAT calc
+
+**BizPilot is eTIMS-ready.** We're on KRA's approved vendor list, transmit in real-time, queue offline, and generate compliant QR codes on every receipt (thermal 58mm/80mm and A4 PDF).
+
+## Common compliance mistakes (and how to avoid them)
+
+### ❌ "I'll just use Excel for invoices"
+**Risk:** Manual entry = errors. No real-time transmission. No QR codes. **Audit fail.**
+
+### ❌ "My POS works offline but doesn't queue for KRA"
+**Risk:** Sales during outage never transmitted. **Missing revenue = tax evasion suspicion.**
+
+### ❌ "I'll delete the mistake invoice"
+**Risk:** Gap in sequence = red flag. **Always void with reason, never delete.**
+
+### ❌ "I'm not VAT registered, so I don't need eTIMS"
+**Risk:** If turnover ≥ KSh 500K, you **must** register for VAT and use eTIMS. Threshold is annual, not monthly.
+
+### ❌ "I'll handle KRA audit when it happens"
+**Risk:** Reactive = penalties. Proactive = peace of mind. **Audit readiness is daily hygiene.**
+
+## Your compliance checklist (monthly)
+
+| Task | Frequency | Tool |
+|------|-----------|------|
+| Verify all invoices transmitted | Daily | POS dashboard |
+| Check QR codes scan correctly | Weekly | Phone scan test |
+| Reconcile KRA portal vs. your sales | Monthly | KRA iTax portal |
+| Backup invoice data (cloud + local) | Monthly | Automated export |
+| Review voided/refunded invoices | Monthly | POS audit log |
+| Confirm sequence integrity | Quarterly | Invoice number report |
+| Update PIN/certificate if renewed | As needed | KRA iTax |
+
+## What happens in a KRA audit?
+
+**Typical requests:**
+1. **Invoice register** — All invoices for period (digital export)
+2. **Stock records** — Purchases vs. sales (inventory movement)
+3. **Bank statements** — Match deposits to declared revenue
+4. **M-Pesa statements** — Cross-reference mobile payments
+5. **Supplier invoices** — Verify input VAT claims
+6. **Asset register** — Capital allowances claimed
+
+**With BizPilot:** You export #1, #2, #5 in one click. #3, #4 are your bank/M-Pesa. #6 is your accountant's job.
+
+## Penalties you want to avoid
+
+| Offence | Penalty |
+|---------|---------|
+| Failure to use eTIMS | KSh 10,000 per invoice (max KSh 1M) |
+| Non-transmission of invoice | KSh 1,000 per invoice |
+| Incorrect invoice details | KSh 5,000 per invoice |
+| Failure to issue invoice | KSh 10,000 per transaction |
+| Obstructing KRA officer | KSh 1M + imprisonment |
+
+**These add up fast.** A single busy day with 100 non-compliant invoices = KSh 1,000,000 potential penalty.
+
+## Practical steps to get compliant this month
+
+### Week 1: Assess
+- [ ] Check annual turnover (last 12 months)
+- [ ] If ≥ KSh 500K → VAT registration required
+- [ ] Check if current POS is on KRA approved list
+- [ ] Test: Does every receipt have a scannable QR code?
+
+### Week 2: Migrate (if needed)
+- [ ] Switch to KRA-approved eTIMS POS (BizPilot is one)
+- [ ] Import product catalog with correct tax codes (VAT/Zero/Exempt)
+- [ ] Set up company PIN, branch codes in POS
+- [ ] Run 20 test transactions (all payment methods)
+
+### Week 3: Verify
+- [ ] Scan 10 QR codes with KRA app — all valid?
+- [ ] Check KRA iTax portal — invoices appearing in real-time?
+- [ ] Test offline queue: disconnect internet, make sale, reconnect — transmitted?
+- [ ] Void a test invoice — audit log shows reason?
+
+### Week 4: Operationalize
+- [ ] Train all staff on new flow
+- [ ] Set up daily transmission check (5 min morning routine)
+- [ ] Configure automated monthly backup
+- [ ] Schedule quarterly sequence review
+
+## What if you're below KSh 500K turnover?
+
+You're not *required* to use eTIMS yet. But you **should** prepare:
+- Use a compliant POS anyway (future-proofs you)
+- Practice good invoice hygiene (sequential, tax breakdown, records)
+- When you cross the threshold, you're already compliant
+
+**The cost of compliance < The cost of non-compliance.** Always.
+
+## BizPilot's compliance features
+
+| Feature | Compliance value |
+|---------|------------------|
+| **KRA-approved eTIMS vendor** | Legal requirement met |
+| **Real-time transmission** | Every invoice sent instantly |
+| **Offline queue + auto-sync** | No lost invoices during outages |
+| **QR codes on all receipts** | Customer/KRA verification |
+| **Sequential numbering + void audit** | No gaps, full traceability |
+| **Multi-currency VAT calc** | Correct tax on USD/GBP/EUR sales |
+| **One-click audit export** | KRA requests answered in minutes |
+| **Automated backups** | 5-year retention covered |
+
+---
+
+*Compliance shouldn't be a distraction. BizPilot handles the technical requirements so you focus on selling. [Try it free for 14 days](/signup) — eTIMS-ready out of the box.*
+
+---
+
+**Related reading:**
+- [How to digitize your duka](/blog/digitize-your-duka)
+- [M-Pesa reconciliation made simple](/blog/mpesa-reconciliation)
+- [Inventory turnover for small shops](/blog/inventory-turnover)

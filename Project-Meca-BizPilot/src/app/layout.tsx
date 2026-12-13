@@ -13,6 +13,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  ),
   title: {
     default: "BizPilot | Simple tools. Smarter businesses.",
     template: "%s | BizPilot",
@@ -20,10 +23,26 @@ export const metadata: Metadata = {
   description:
     "BizPilot is a mobile-first business management app for retail shops: sales, inventory, invoices, customers, expenses and reports — in KES, USD, GBP, EUR and more.",
   applicationName: "BizPilot",
-  manifest: "/manifest.webmanifest",
+  manifest: "/manifest.json",
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/icon-192x192.png",
+    shortcut: [
+      { url: "/icons/sale-192.png", sizes: "192x192" },
+      { url: "/icons/inventory-192.png", sizes: "192x192" },
+      { url: "/icons/dashboard-192.png", sizes: "192x192" },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "BizPilot",
+  },
+  formatDetection: {
+    telephone: false,
   },
   openGraph: {
     title: "BizPilot | Simple tools. Smarter businesses.",
@@ -44,8 +63,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0b1730" },
-    { media: "(prefers-color-scheme: dark)", color: "#060f24" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1730" },
   ],
 };
 

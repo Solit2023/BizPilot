@@ -2,6 +2,7 @@
 
 import { PageHeader, SkeletonPanel } from "@/components/ui";
 import Link from "next/link";
+import ScrollReveal from "@/components/ScrollReveal";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -53,8 +54,8 @@ export default function InventoryPage() {
   const [unit, setUnit] = useState("piece");
   const [salePrice, setSalePrice] = useState("");
   const [costPrice, setCostPrice] = useState("");
-  const [quantity, setQuantity] = useState("0");
-  const [reorderLevel, setReorderLevel] = useState("0");
+  const [quantity, setQuantity] = useState("");
+  const [reorderLevel, setReorderLevel] = useState("");
 
   const [selectedProductId, setSelectedProductId] = useState("");
   const [direction, setDirection] = useState<"increase" | "decrease">("increase");
@@ -244,6 +245,16 @@ export default function InventoryPage() {
     ) {
       setError("Choose a product and enter a quantity greater than zero with up to 3 decimal places.");
       return;
+    }
+
+    if (direction === "decrease") {
+      const product = products.find((p) => p.id === selectedProductId);
+      if (product && amount > Number(product.quantity_on_hand)) {
+        setError(
+          `Cannot decrease by ${amount}: only ${product.quantity_on_hand} ${product.unit} in stock.`
+        );
+        return;
+      }
     }
 
     setAdjusting(true);
@@ -461,35 +472,42 @@ async function updateProductLevels(
 
           <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
 
-          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
-            <p className="text-xs sm:text-sm font-semibold text-emerald-700">
-              Active products
-            </p>
-            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
-              {products.length}
-            </p>
-          </div>
+          <ScrollReveal delay={0}>
+            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-300">
+              <p className="text-xs sm:text-sm font-semibold text-emerald-700">
+                Active products
+              </p>
+              <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730]">
+                {products.length}
+              </p>
+            </div>
+          </ScrollReveal>
 
-          <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
-            <p className="text-xs sm:text-sm font-semibold text-amber-700">
-              Low-stock products
-            </p>
-            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-amber-800">
-              {lowStock}
-            </p>
-          </div>
+          <ScrollReveal delay={0.08}>
+            <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-amber-300">
+              <p className="text-xs sm:text-sm font-semibold text-amber-700">
+                Low-stock products
+              </p>
+              <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-amber-800">
+                {lowStock}
+              </p>
+            </div>
+          </ScrollReveal>
 
-          <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
-            <p className="text-xs sm:text-sm font-semibold text-blue-700">
-              Business currency
-            </p>
-            <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730] break-words">
-              {business?.base_currency || "—"}
-            </p>
-          </div>
+          <ScrollReveal delay={0.16}>
+            <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-300">
+              <p className="text-xs sm:text-sm font-semibold text-blue-700">
+                Business currency
+              </p>
+              <p className="mt-2 sm:mt-3 text-xl sm:text-3xl font-bold text-[#0B1730] break-words">
+                {business?.base_currency || "—"}
+              </p>
+            </div>
+          </ScrollReveal>
           </section>
 
 
+        <ScrollReveal>
         <section className="bg-white border rounded-xl p-6 mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
@@ -573,7 +591,9 @@ async function updateProductLevels(
     </div>
   )}
 </section>
+        </ScrollReveal>
 
+        <ScrollReveal>
         <section className="bg-white border rounded-xl p-6 mb-8">
           <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
             <div>
@@ -668,7 +688,9 @@ async function updateProductLevels(
             </div>
           )}
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal>
         <section className="bg-white border rounded-xl p-6 mb-8">
           <h2 className="text-xl font-bold mb-5">Add a product</h2>
 
@@ -761,7 +783,9 @@ async function updateProductLevels(
             example 150.00, not minor units.
           </p>
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal>
         <section className="bg-white border rounded-xl p-6 mb-8">
           <h2 className="text-xl font-bold mb-2">Adjust stock</h2>
           <p className="text-sm text-gray-500 mb-5">
@@ -770,7 +794,7 @@ async function updateProductLevels(
           </p>
 
           {products.length === 0 ? (
-            <p className="text-gray-500">
+            <p className="text-slate-500 dark:text-slate-400">
               Add a product before making a stock adjustment.
             </p>
           ) : (
@@ -778,13 +802,13 @@ async function updateProductLevels(
               onSubmit={adjustStock}
               className="grid grid-cols-1 md:grid-cols-2 gap-4"
             >
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Product
                 <select
                   required
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
-                  className="mt-1 w-full border rounded-lg p-3 bg-white"
+                  className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                 >
                   {products.map((product) => (
                     <option key={product.id} value={product.id}>
@@ -794,21 +818,21 @@ async function updateProductLevels(
                 </select>
               </label>
 
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Adjustment
                 <select
                   value={direction}
                   onChange={(e) =>
                     setDirection(e.target.value as "increase" | "decrease")
                   }
-                  className="mt-1 w-full border rounded-lg p-3 bg-white"
+                  className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                 >
                   <option value="increase">Increase stock</option>
                   <option value="decrease">Decrease stock</option>
                 </select>
               </label>
 
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Quantity
                 <input
                   required
@@ -818,28 +842,28 @@ async function updateProductLevels(
                   placeholder="e.g. 5"
                   value={adjustmentQuantity}
                   onChange={(e) => setAdjustmentQuantity(e.target.value)}
-                  className="mt-1 w-full border rounded-lg p-3"
+                  className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                 />
               </label>
 
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Reference (optional)
                 <input
                   value={adjustmentReference}
                   onChange={(e) => setAdjustmentReference(e.target.value)}
                   placeholder="e.g. Invoice or delivery number"
-                  className="mt-1 w-full border rounded-lg p-3"
+                  className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                 />
               </label>
 
-              <label className="text-sm font-medium text-gray-700 md:col-span-2">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-200 md:col-span-2">
                 Reason / notes
                 <textarea
                   value={adjustmentNotes}
                   onChange={(e) => setAdjustmentNotes(e.target.value)}
                   placeholder="e.g. New stock received, damaged goods, or stock count correction"
                   rows={3}
-                  className="mt-1 w-full border rounded-lg p-3"
+                  className="mt-1 w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
                 />
               </label>
 
@@ -853,7 +877,9 @@ async function updateProductLevels(
             </form>
           )}
         </section>
+        </ScrollReveal>
                 {editingProduct && (
+        <ScrollReveal>
           <section className="bg-white border rounded-xl p-6 mb-8">
             <h2 className="text-xl font-bold mb-2">
               Edit product: {editingProduct.name}
@@ -971,8 +997,10 @@ async function updateProductLevels(
               </button>
             </form>
           </section>
+        </ScrollReveal>
         )}
 
+        <ScrollReveal>
         <section className="bp-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-navy-900 dark:text-white">Product list</h2>
@@ -1142,7 +1170,9 @@ async function updateProductLevels(
             </>
           )}
         </section>
+        </ScrollReveal>
 
+        <ScrollReveal>
         <section className="bp-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
@@ -1216,6 +1246,7 @@ async function updateProductLevels(
             </div>
           )}
         </section>
+        </ScrollReveal>
       </div>
   );
 }

@@ -17,9 +17,9 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const supabase = createClient();
     async function check() {
       // Supabase detects the recovery session from the URL automatically.
-      const supabase = createClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -28,10 +28,29 @@ export default function ResetPasswordPage() {
       setChecking(false);
     }
     void check();
+    // Backstop: pick up a recovery/sign-in session established after mount
+    // (e.g. the confirm route exchanging the code in this tab).
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
+        setHasSession(true);
+        setChecking(false);
+      }
+    });
     return () => {
       cancelled = true;
+      subscription.unsubscribe();
     };
   }, []);
+
+  async function handleSignIn() {
+    // End the recovery session so /login is reachable (middleware sends
+    // signed-in users away from auth pages).
+    const supabase = createClient();
+    await supabase.auth.signOut().catch(() => undefined);
+    window.location.assign("/login");
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,7 +93,7 @@ export default function ResetPasswordPage() {
             <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950 dark:text-emerald-200">
               Your password has been updated. You can now sign in with it.
             </div>
-            <Link href="/login" className="bp-btn-primary w-full">Go to sign in</Link>
+            <button type="button" onClick={handleSignIn} className="bp-btn-primary w-full">Go to sign in</button>
           </div>
         ) : checking ? (
           <div className="mt-7 space-y-3" role="status" aria-label="Checking reset link">

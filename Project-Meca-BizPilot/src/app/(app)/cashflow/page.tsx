@@ -53,9 +53,15 @@ function getRange(
   const start = new Date(now);
   const end = new Date(now);
 
-  if (period === "custom" && customStart && customEnd) {
-    start.setTime(new Date(`${customStart}T00:00:00`).getTime());
-    end.setTime(new Date(`${customEnd}T23:59:59.999`).getTime());
+  if (period === "custom") {
+    if (customStart && customEnd) {
+      start.setTime(new Date(`${customStart}T00:00:00`).getTime());
+      end.setTime(new Date(`${customEnd}T23:59:59.999`).getTime());
+    } else {
+      // Incomplete custom range: match nothing rather than silently
+      // presenting this month's figures as a custom range.
+      return { start: "", end: "" };
+    }
   } else if (period === "today") {
     start.setHours(0, 0, 0, 0);
     end.setHours(23, 59, 59, 999);
@@ -158,6 +164,7 @@ export default function CashFlowPage() {
         if (salesResult.error) throw salesResult.error;
         if (paymentsResult.error) throw paymentsResult.error;
         if (expensesResult.error) throw expensesResult.error;
+        if (supplierPaymentsResult.error) throw supplierPaymentsResult.error;
 
 
         setSales(salesResult.data || []);
@@ -165,8 +172,12 @@ export default function CashFlowPage() {
         setExpenses(expensesResult.data || []);
         setSupplierPayments(supplierPaymentsResult.data || []);
 
-      } catch (err: any) {
-        setError(err.message || "Could not load cash flow data.");
+      } catch (err) {
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Could not load cash flow data."
+        );
       } finally {
         setLoading(false);
       }
@@ -488,33 +499,33 @@ export default function CashFlowPage() {
           </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <section className="rounded-xl border bg-white p-6">
-            <h2 className="mb-4 text-lg font-bold">Money Received</h2>
+          <section className="rounded-xl border bg-white p-6 dark:bg-navy-800 dark:border-white/10">
+            <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">Money Received</h2>
 
-            <p className="mb-2 text-sm text-gray-500">Initial sale payments</p>
-            <p className="mb-4 text-xl font-semibold">
+            <p className="mb-2 text-sm text-slate-500 dark:text-slate-400">Initial sale payments</p>
+            <p className="mb-4 text-xl font-semibold text-emerald-600 dark:text-emerald-400">
               {money(initialCollections)}
             </p>
 
-            <p className="mb-2 text-sm text-gray-500">Additional customer payments</p>
-            <p className="text-xl font-semibold">
+            <p className="mb-2 text-sm text-slate-500 dark:text-slate-400">Additional customer payments</p>
+            <p className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">
               {money(additionalCollections)}
             </p>
           </section>
 
-          <section className="rounded-xl border bg-white p-6">
-            <h2 className="mb-4 text-lg font-bold">Payments by Method</h2>
+          <section className="rounded-xl border bg-white p-6 dark:bg-navy-800 dark:border-white/10">
+            <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">Payments by Method</h2>
 
             {Object.entries(paymentMethods).length === 0 ? (
-              <p className="text-sm text-gray-500">No payments recorded in this period.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No payments recorded in this period.</p>
             ) : (
               <div className="space-y-3">
                 {Object.entries(paymentMethods).map(([method, amount]) => (
-                  <div key={method} className="flex justify-between gap-4 border-b pb-2">
-                    <span className="capitalize text-gray-600">
+                  <div key={method} className="flex justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-2">
+                    <span className="capitalize text-slate-600 dark:text-slate-400">
                       {method.replace("_", " ")}
                     </span>
-                    <span className="font-semibold">{money(amount)}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{money(amount)}</span>
                   </div>
                 ))}
               </div>
@@ -522,14 +533,14 @@ export default function CashFlowPage() {
           </section>
         </div>
 
-        <section className="mt-6 rounded-xl border bg-white p-6">
-          <h2 className="text-lg font-bold">Daily Cash Flow Trend</h2>
-          <p className="mb-6 mt-1 text-sm text-gray-500">
+        <section className="mt-6 rounded-xl border bg-white p-6 dark:bg-navy-800 dark:border-white/10">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Daily Cash Flow Trend</h2>
+          <p className="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">
             Money received compared with money spent each day
           </p>
 
           {dailyCashFlow.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               No cash flow activity recorded in this period.
             </p>
           ) : (
@@ -543,7 +554,7 @@ export default function CashFlowPage() {
 
                 return (
                   <div key={day.date}>
-                    <p className="mb-2 text-sm font-medium text-gray-700">
+                    <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">
                       {new Date(day.date + "T00:00:00").toLocaleDateString(
                         undefined,
                         { day: "numeric", month: "short" }
@@ -593,11 +604,11 @@ export default function CashFlowPage() {
         </section>
 
 
-        <section className="mt-6 rounded-xl border bg-white p-6">
-          <h2 className="mb-4 text-lg font-bold">Cash Outflows by Expense</h2>
+        <section className="mt-6 rounded-xl border bg-white p-6 dark:bg-navy-800 dark:border-white/10">
+          <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">Cash Outflows by Expense</h2>
 
           {periodExpenses.length === 0 ? (
-            <p className="text-sm text-gray-500">No expenses recorded in this period.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No expenses recorded in this period.</p>
           ) : (
             <div className="space-y-3">
               {Object.entries(
@@ -610,18 +621,18 @@ export default function CashFlowPage() {
               )
                 .sort((a, b) => b[1] - a[1])
                 .map(([category, amount]) => (
-                  <div key={category} className="flex justify-between gap-4 border-b pb-2">
-                    <span className="text-gray-600">{category}</span>
-                    <span className="font-semibold">{money(amount)}</span>
+                  <div key={category} className="flex justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-2">
+                    <span className="text-slate-600 dark:text-slate-400">{category}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{money(amount)}</span>
                   </div>
                 ))}
             </div>
           )}
         </section>
 
-        <p className="mt-6 text-xs text-gray-500">
-          Cash flow includes recorded customer payments and business expenses.
-          Supplier purchases and payments are not yet included.
+        <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
+          Cash flow includes recorded customer payments, business expenses
+          and supplier payments made in the selected period.
         </p>
 
       <style jsx global>{`

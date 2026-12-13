@@ -139,7 +139,7 @@ export default function InvoicesPage() {
     new Date().toLocaleDateString("en-CA")
   );
   const [dueAt, setDueAt] = useState("");
-  const [taxAmount, setTaxAmount] = useState("0");
+  const [taxPercentage, setTaxPercentage] = useState("0");
   const [notes, setNotes] = useState("");
   const [draftItems, setDraftItems] = useState<DraftItem[]>([]);
 
@@ -297,7 +297,7 @@ const formatMoney = (minor: number, currency: string) =>
   );
 
   const taxMinor = Math.round(
-    (Number(taxAmount) || 0) * 100
+    subtotalMinor * (Number(taxPercentage) || 0) / 100
   );
 
   const totalMinor = subtotalMinor + taxMinor;
@@ -385,7 +385,11 @@ const formatMoney = (minor: number, currency: string) =>
   setCustomerId(invoice.customer_id || "");
   setIssuedAt(invoice.issued_at);
   setDueAt(invoice.due_at || "");
-  setTaxAmount((Number(invoice.tax_minor) / 100).toFixed(2));
+  setTaxPercentage(
+    invoice.subtotal_minor > 0
+      ? ((Number(invoice.tax_minor) / Number(invoice.subtotal_minor)) * 100).toFixed(2)
+      : "0"
+  );
   setNotes(invoice.notes || "");
 
   setDraftItems(
@@ -773,6 +777,16 @@ async function updateInvoiceStatus(
       return;
     }
 
+    const taxPercentValue = Number(taxPercentage);
+    if (
+      !Number.isFinite(taxPercentValue) ||
+      taxPercentValue < 0 ||
+      taxPercentValue > 100
+    ) {
+      setError("Tax percentage must be between 0 and 100.");
+      return;
+    }
+
     if (!Number.isFinite(taxMinor) || taxMinor < 0) {
       setError("Please enter a valid tax amount.");
       return;
@@ -818,7 +832,7 @@ async function updateInvoiceStatus(
       setCustomerId("");
       setIssuedAt(new Date().toLocaleDateString("en-CA"));
       setDueAt("");
-      setTaxAmount("0");
+      setTaxPercentage("0");
       setNotes("");
       setDraftItems([]);
 
@@ -830,53 +844,28 @@ async function updateInvoiceStatus(
 
     const invoiceNumber = `INV-${Date.now()}`;
 
-    const { data: invoice, error: invoiceError } = await supabase
-      .from("invoices")
-      .insert({
-        business_id: business.id,
-        customer_id: customerId || null,
-        invoice_number: invoiceNumber,
-        status: "draft",
-        issued_at: issuedAt,
-        due_at: dueAt || null,
-        currency,
-        subtotal_minor: subtotal,
-        tax_minor: taxMinor,
-        total_minor: total,
-        amount_paid_minor: 0,
-        notes: notes.trim() || null,
-      })
-      .select("id")
-      .single();
+    // Single transactional RPC: header + items are created together, so a
+    // failure can no longer leave an orphan draft invoice behind (the old
+    // two-insert flow did exactly that whenever the items insert failed).
+    const { error: invoiceError } = await supabase.rpc("create_invoice", {
+      p_business_id: business.id,
+      p_customer_id: customerId || null,
+      p_invoice_number: invoiceNumber,
+      p_issued_at: issuedAt,
+      p_due_at: dueAt || null,
+      p_currency: currency,
+      p_tax_minor: taxMinor,
+      p_notes: notes.trim() || null,
+      p_items: draftItems.map((item) => ({
+        product_id: item.product_id || null,
+        description: item.description.trim(),
+        quantity: item.quantity,
+        unit_price_minor: item.unit_price_minor,
+      })),
+    });
 
-    if (invoiceError || !invoice) {
-      setError(
-        invoiceError?.message || "Could not create invoice."
-      );
-      setSaving(false);
-      return;
-    }
-
-    const itemRows = draftItems.map((item) => ({
-      business_id: business.id,
-      invoice_id: invoice.id,
-      product_id: item.product_id || null,
-      description: item.description.trim(),
-      quantity: item.quantity,
-      unit_price_minor: item.unit_price_minor,
-      line_total_minor: Math.round(
-        Number(item.quantity) * item.unit_price_minor
-      ),
-    }));
-
-    const { error: itemsError } = await supabase
-      .from("invoice_items")
-      .insert(itemRows);
-
-    if (itemsError) {
-      setError(
-        `Invoice ${invoiceNumber} was created, but its items could not be saved: ${itemsError.message}`
-      );
+    if (invoiceError) {
+      setError(invoiceError.message || "Could not create invoice.");
       setSaving(false);
       return;
     }
@@ -886,7 +875,7 @@ async function updateInvoiceStatus(
     setCustomerId("");
     setIssuedAt(new Date().toLocaleDateString("en-CA"));
     setDueAt("");
-    setTaxAmount("0");
+    setTaxPercentage("0");
     setNotes("");
     setDraftItems([]);
 
@@ -1158,15 +1147,17 @@ async function updateInvoiceStatus(
 
                   <div>
                     <label className="block text-sm font-medium mb-2">
-                      Tax amount ({invoiceCurrency})
+                      Tax rate (%)
                     </label>
 
                     <input
                       type="number"
                       min="0"
+                      max="100"
                       step="0.01"
-                      value={taxAmount}
-                      onChange={(e) => setTaxAmount(e.target.value)}
+                      placeholder="e.g. 16"
+                      value={taxPercentage}
+                      onChange={(e) => setTaxPercentage(e.target.value)}
                       className="w-full border rounded-lg p-3"
                     />
                   </div>
@@ -1192,17 +1183,17 @@ async function updateInvoiceStatus(
               {editingInvoiceId && (
               <button
                 type="button"
-                onClick={() => {
-                  setEditingInvoiceId(null);
-                  setCustomerId("");
-                  setIssuedAt(new Date().toLocaleDateString("en-CA"));
-                  setDueAt("");
-                  setTaxAmount("0");
-                  setNotes("");
-                  setDraftItems([]);
-                  setError("");
-                  setSuccess("Editing cancelled.");
-                }}
+                  onClick={() => {
+                    setEditingInvoiceId(null);
+                    setCustomerId("");
+                    setIssuedAt(new Date().toLocaleDateString("en-CA"));
+                    setDueAt("");
+                    setTaxPercentage("0");
+                    setNotes("");
+                    setDraftItems([]);
+                    setError("");
+                    setSuccess("Editing cancelled.");
+                  }}
                 className="ml-3 bg-gray-200 text-gray-800 px-5 py-2 rounded-lg hover:bg-gray-300"
               >
                 Cancel Editing

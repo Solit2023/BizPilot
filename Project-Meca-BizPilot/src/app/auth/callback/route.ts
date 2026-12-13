@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     requestedNext.startsWith("/") &&
     !requestedNext.startsWith("//")
       ? requestedNext
-      : "/";
+      : "/dashboard";
 
   if (code) {
     const supabase = await createClient();

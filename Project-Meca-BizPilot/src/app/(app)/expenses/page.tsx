@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { confirmAction } from "@/lib/toast";
 import { PageHeader } from "@/components/ui";
+import ScrollReveal from "@/components/ScrollReveal";
 
 type Business = {
   id: string;
@@ -25,6 +26,15 @@ type Expense = {
   created_at: string;
 };
 
+/** Local YYYY-MM-DDTHH:mm for <input type="datetime-local">.
+ *  Date.toISOString() is UTC and would shift the default by the TZ offset
+ *  (3h in Kenya), corrupting early-morning expenses into the previous day. */
+function localNowForInput() {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
 export default function ExpensesPage() {
   const supabase = createClient();
 
@@ -37,7 +47,7 @@ export default function ExpensesPage() {
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [spentAt, setSpentAt] = useState(
-  new Date().toISOString().slice(0, 16)
+  localNowForInput()
    );
   const [receiptReference, setReceiptReference] = useState("");
   const [saving, setSaving] = useState(false);
@@ -116,7 +126,7 @@ export default function ExpensesPage() {
           .insert({
             business_id: business.id,
             category: category.trim(),
-            description: description.trim() || null,
+            description: description.trim(),
             amount_minor: Math.round(amountNumber * 100),
             currency: business.base_currency,
             payment_method: paymentMethod,
@@ -132,7 +142,7 @@ export default function ExpensesPage() {
           setDescription("");
           setAmount("");
           setPaymentMethod("cash");
-          setSpentAt(new Date().toISOString().slice(0, 16));
+          setSpentAt(localNowForInput());
           setReceiptReference("");
         } catch (err) {
           setError(
@@ -231,7 +241,7 @@ export default function ExpensesPage() {
           .from("expenses")
           .update({
             category: category.trim(),
-            description: description.trim() || null,
+            description: description.trim(),
             amount_minor: Math.round(amountNumber * 100),
             payment_method: paymentMethod,
             spent_at: new Date(spentAt).toISOString(),
@@ -247,7 +257,7 @@ export default function ExpensesPage() {
         setDescription("");
         setAmount("");
         setPaymentMethod("cash");
-        setSpentAt(new Date().toISOString().slice(0, 16));
+        setSpentAt(localNowForInput());
         setReceiptReference("");
 
         await loadExpenses(business.id);
@@ -291,7 +301,7 @@ export default function ExpensesPage() {
 
 
         {loading && (
-          <p className="text-gray-500">Loading expenses...</p>
+          <p className="text-slate-500 dark:text-slate-400">Loading expenses...</p>
         )}
 
         {error && (
@@ -303,20 +313,22 @@ export default function ExpensesPage() {
       {!loading && !error && business && (
 
       <div className="space-y-6">
-       <div className="bg-white rounded-xl border p-6">
-        <h2 className="text-xl font-semibold mb-6">
+       <ScrollReveal>
+       <div className="bg-white rounded-xl border p-6 dark:bg-navy-800 dark:border-white/10">
+        <h2 className="text-xl font-semibold mb-6 text-slate-900 dark:text-white">
           Record a Business Expense
         </h2>
 
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-          <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
-            <p className="text-sm font-semibold text-rose-700">
+          <ScrollReveal delay={0}>
+          <div className="rounded-2xl border border-rose-100 dark:border-rose-900/30 bg-gradient-to-br from-rose-50 to-white dark:from-rose-900/20 dark:to-navy-800 p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-rose-300">
+            <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">
               Total Recorded Expenses
             </p>
 
-            <h2 className="text-2xl font-bold text-rose-700 mt-2">
+            <h2 className="text-2xl font-bold text-rose-700 dark:text-rose-300 mt-2">
               {business.base_currency}{" "}
               {(totalExpenses / 100).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
@@ -324,24 +336,27 @@ export default function ExpensesPage() {
               })}
             </h2>
 
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="text-sm text-slate-400 dark:text-slate-500 mt-2">
               Based on the latest 50 expenses
             </p>
           </div>
+          </ScrollReveal>
 
-          <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
-            <p className="text-sm font-semibold text-orange-700">
+          <ScrollReveal delay={0.08}>
+          <div className="rounded-2xl border border-orange-100 dark:border-orange-900/30 bg-gradient-to-br from-orange-50 to-white dark:from-orange-900/20 dark:to-navy-800 p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-orange-300">
+            <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">
               Number of Recorded Expenses
             </p>
 
-            <h2 className="text-2xl font-bold text-[#0B1730] mt-2">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
               {expenses.length}
             </h2>
 
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="text-sm text-slate-400 dark:text-slate-500 mt-2">
               Latest expense records
             </p>
           </div>
+          </ScrollReveal>
 
         </div>
 
@@ -351,7 +366,7 @@ export default function ExpensesPage() {
           className="grid grid-cols-1 md:grid-cols-2 gap-5"
           >
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-200">
               Expense Category
             </label>
             <input
@@ -360,12 +375,12 @@ export default function ExpensesPage() {
               onChange={(e) => setCategory(e.target.value)}
               placeholder="e.g. Rent, Transport, Electricity"
               required
-              className="w-full border rounded-lg p-3"
+              className="w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-200">
               Amount ({business.base_currency})
             </label>
             <input
@@ -376,12 +391,12 @@ export default function ExpensesPage() {
               onChange={(e) => setAmount(e.target.value)}
               placeholder="Enter amount"
               required
-              className="w-full border rounded-lg p-3"
+              className="w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-200">
               Description
             </label>
             <input
@@ -389,18 +404,18 @@ export default function ExpensesPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What was the expense for?"
-              className="w-full border rounded-lg p-3"
+              className="w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-200">
               Payment Method
             </label>
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full border rounded-lg p-3"
+              className="w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
             >
               <option value="cash">Cash</option>
               <option value="mpesa">M-Pesa</option>
@@ -412,7 +427,7 @@ export default function ExpensesPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-200">
               Date and Time
             </label>
             <input
@@ -420,12 +435,12 @@ export default function ExpensesPage() {
               value={spentAt}
               onChange={(e) => setSpentAt(e.target.value)}
               required
-              className="w-full border rounded-lg p-3"
+              className="w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-200">
               Receipt Reference (Optional)
             </label>
             <input
@@ -433,7 +448,7 @@ export default function ExpensesPage() {
               value={receiptReference}
               onChange={(e) => setReceiptReference(e.target.value)}
               placeholder="Receipt or transaction number"
-              className="w-full border rounded-lg p-3"
+              className="w-full border border-slate-300 rounded-lg p-3 bg-white dark:border-white/15 dark:bg-navy-900 dark:text-white"
             />
           </div>
 
@@ -458,7 +473,7 @@ export default function ExpensesPage() {
                 setDescription("");
                 setAmount("");
                 setPaymentMethod("cash");
-                setSpentAt(new Date().toISOString().slice(0, 16));
+                setSpentAt(localNowForInput());
                 setReceiptReference("");
                 setError("");
               }}
@@ -470,7 +485,9 @@ export default function ExpensesPage() {
           </div>
         </form>
       </div>
+       </ScrollReveal>
 
+      <ScrollReveal>
       <div className="bg-white rounded-xl border p-6 mt-6">
         <h2 className="text-xl font-semibold mb-5">
           Recent Expenses
@@ -502,14 +519,14 @@ export default function ExpensesPage() {
 
 
         {expenses.length === 0 ? (
-          <p className="text-gray-500">
+          <p className="text-slate-500 dark:text-slate-400">
             No expenses recorded yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead>
-                <tr className="border-b text-gray-500">
+                <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                   <th className="py-3 pr-4">Date</th>
                   <th className="py-3 pr-4">Category</th>
                   <th className="py-3 pr-4">Description</th>
@@ -567,6 +584,7 @@ export default function ExpensesPage() {
           </div>
           )}
         </div>
+      </ScrollReveal>
       </div>
 
               )}

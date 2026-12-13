@@ -38,7 +38,7 @@ export default function SignupPage() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         },
       });
 
@@ -59,7 +59,7 @@ export default function SignupPage() {
       }
 
       if (data.session) {
-        window.location.assign("/onboarding");
+        window.location.assign("/dashboard");
       } else {
         setSuccess(
           "If this email is eligible for registration, you'll receive a confirmation email. Please check your inbox."
@@ -85,7 +85,7 @@ export default function SignupPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/`,
+          redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         },
       });
 
