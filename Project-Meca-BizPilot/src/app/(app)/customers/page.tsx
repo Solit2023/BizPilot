@@ -849,7 +849,7 @@ async function viewCustomerHistory(customer: Customer) {
 
                 <ScrollReveal>
                 <section className="bg-white border rounded-xl p-6 mb-8">
-                  <h2 className="text-xl font-bold mb-5">
+                  <h2 className="text-lg sm:text-xl font-bold mb-5">
                     {editingCustomer ? "Edit customer" : "Add a customer"}
                   </h2>
 
@@ -928,11 +928,11 @@ async function viewCustomerHistory(customer: Customer) {
 
                 <ScrollReveal>
                 <section className="bg-white border rounded-xl p-6 mb-6">
-                  <h2 className="text-xl font-bold mb-2">
+                  <h2 className="text-lg sm:text-xl font-bold mb-2">
                     Customer Financial Reports
                   </h2>
 
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
+                  <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
                     Business-wide purchases, payments and outstanding balances,
                     grouped by transaction currency.
                   </p>
@@ -957,8 +957,8 @@ async function viewCustomerHistory(customer: Customer) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <ScrollReveal key={`${report.currency}-purchases`} delay={0}>
                     <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Total purchases</p>
-                      <p className="text-xl font-bold text-slate-900 dark:text-white">
+                      <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total purchases</p>
+                      <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                         {report.purchases}
                       </p>
                     </div>
@@ -966,8 +966,8 @@ async function viewCustomerHistory(customer: Customer) {
 
                     <ScrollReveal key={`${report.currency}-spent`} delay={0.05}>
                     <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Total spent</p>
-                      <p className="text-xl font-bold text-slate-900 dark:text-white">
+                      <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total spent</p>
+                      <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                         {formatCustomerMoney(report.spent, report.currency)}
                       </p>
                     </div>
@@ -975,8 +975,8 @@ async function viewCustomerHistory(customer: Customer) {
 
                     <ScrollReveal key={`${report.currency}-paid`} delay={0.1}>
                     <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Total paid</p>
-                      <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                      <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total paid</p>
+                      <p className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
                         {formatCustomerMoney(report.paid, report.currency)}
                       </p>
                     </div>
@@ -984,8 +984,8 @@ async function viewCustomerHistory(customer: Customer) {
 
                     <ScrollReveal key={`${report.currency}-outstanding`} delay={0.15}>
                     <div className="rounded-lg bg-slate-50 dark:bg-navy-800/50 p-3">
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Outstanding balance</p>
-                      <p className="text-xl font-bold text-rose-600 dark:text-rose-400">
+                      <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Outstanding balance</p>
+                      <p className="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400">
                         {formatCustomerMoney(
                           report.outstanding,
                           report.currency
@@ -1087,8 +1087,8 @@ async function viewCustomerHistory(customer: Customer) {
         <section className="bg-white border border-slate-200 dark:border-white/10 dark:bg-navy-800 rounded-xl p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Customers</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Customers</h2>
+              <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                 {customers.length} registered customers
               </p>
             </div>
@@ -1300,12 +1300,12 @@ async function viewCustomerHistory(customer: Customer) {
         <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-lg bg-white p-3">
             <p className="text-sm text-gray-500">Total purchases</p>
-            <p className="text-xl font-bold">{customerSales.length}</p>
+            <p className="text-lg sm:text-xl font-bold">{customerSales.length}</p>
           </div>
 
           <div className="rounded-lg bg-white p-3">
             <p className="text-sm text-gray-500">Total spent</p>
-            <p className="text-xl font-bold">
+            <p className="text-lg sm:text-xl font-bold">
               {formatCustomerMoney(
                 customerSales.reduce(
                   (sum, sale) => sum + Number(sale.total_minor),
@@ -1318,7 +1318,7 @@ async function viewCustomerHistory(customer: Customer) {
 
           <div className="rounded-lg bg-white p-3">
             <p className="text-sm text-gray-500">Outstanding balance</p>
-            <p className="text-xl font-bold">
+            <p className="text-lg sm:text-xl font-bold">
                 {formatCustomerMoney(
                   customerSales.reduce(
                     (sum, sale) =>

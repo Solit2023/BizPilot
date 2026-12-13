@@ -213,7 +213,7 @@ async function handleSignOut() {
             <h2 className="text-lg font-semibold text-[#0b1730]">
               Business profile
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-xs sm:text-xs sm:text-sm text-slate-500">
               Update your business details and contact information.
             </p>
 
@@ -294,7 +294,7 @@ async function handleSignOut() {
                 <input
                   value={business.base_currency}
                   disabled
-                  className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs sm:text-xs sm:text-sm text-slate-500"
                 />
                 <p className="mt-1 text-xs text-slate-400">
                   Currency changes will be handled separately to protect financial records.
@@ -312,7 +312,7 @@ async function handleSignOut() {
               <button
                 onClick={saveBusiness}
                 disabled={saving || !business.name.trim() || !business.country_code.trim()}
-                className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm text-sm sm:text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save changes"}
               </button>
@@ -322,7 +322,7 @@ async function handleSignOut() {
             <h2 className="text-lg font-semibold text-[#0b1730]">
               Account settings
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-xs sm:text-xs sm:text-sm text-slate-500">
               Manage your login details and account security.
             </p>
 
@@ -344,7 +344,7 @@ async function handleSignOut() {
 
             <div className="mt-8 border-t border-slate-100 pt-6">
               <h3 className="font-semibold text-[#142544]">Change password</h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs sm:text-xs sm:text-sm text-slate-500">
                 Choose a new password with at least 8 characters.
               </p>
 
@@ -394,7 +394,7 @@ async function handleSignOut() {
                 <button
                   onClick={changePassword}
                   disabled={accountLoading || !newPassword || !confirmPassword}
-                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm text-sm sm:text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {accountLoading ? "Updating..." : "Update password"}
                 </button>
@@ -403,7 +403,7 @@ async function handleSignOut() {
                 <button
                   onClick={changeAccountEmail}
                   disabled={accountLoading || !accountEmail.trim()}
-                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm text-sm sm:text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {accountLoading ? "Updating..." : "Update email"}
                 </button>
@@ -411,7 +411,7 @@ async function handleSignOut() {
             </div>
             <div className="mt-6 border-t border-slate-100 pt-6">
               <h3 className="font-semibold text-[#142544]">Sign out</h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs sm:text-xs sm:text-sm text-slate-500">
                 Sign out of your BizPilot account on this device.
               </p>
 

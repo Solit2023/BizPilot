@@ -652,22 +652,22 @@ const fullyPaidSuppliers = supplierBalances.filter(
             <>
               <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Total Purchases</p>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
+                  <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total Purchases</p>
+                  <p className="mt-2 text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                     {formatFinancialAmount(businessTotalPurchasesMinor)}
                   </p>
                 </div>
 
                 <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Total Paid</p>
-                  <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                  <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total Paid</p>
+                  <p className="mt-2 text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
                     {formatFinancialAmount(businessTotalPaidMinor)}
                   </p>
                 </div>
 
                 <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Outstanding Debt</p>
-                  <p className="mt-2 text-xl font-bold text-rose-600 dark:text-rose-400">
+                  <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Outstanding Debt</p>
+                  <p className="mt-2 text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400">
                     {formatFinancialAmount(businessOutstandingMinor)}
                   </p>
                 </div>
@@ -969,22 +969,22 @@ const fullyPaidSuppliers = supplierBalances.filter(
               <>
                 <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Total Purchases</p>
-                    <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
+                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total Purchases</p>
+                    <p className="mt-2 text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                       {formatFinancialAmount(totalPurchasesMinor)}
                     </p>
                   </div>
 
                   <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Total Paid</p>
-                    <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Total Paid</p>
+                    <p className="mt-2 text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
                       {formatFinancialAmount(totalPaidMinor)}
                     </p>
                   </div>
 
                   <div className="rounded-xl border bg-slate-50 dark:bg-navy-800/50 p-5">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Outstanding Balance</p>
-                    <p className="mt-2 text-xl font-bold text-rose-600 dark:text-rose-400">
+                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Outstanding Balance</p>
+                    <p className="mt-2 text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400">
                       {formatFinancialAmount(outstandingMinor)}
                     </p>
                   </div>

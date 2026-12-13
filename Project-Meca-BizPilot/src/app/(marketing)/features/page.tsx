@@ -96,7 +96,7 @@ export default function FeaturesPage() {
         {FEATURES.map((feature) => (
           <div key={feature.title} className="bp-card p-6">
             <feature.icon size={26} className="text-brand-500" aria-hidden />
-            <h2 className="mt-4 text-lg font-semibold text-navy-900 dark:text-white">
+            <h2 className="mt-4 text-lg text-sm sm:text-base font-semibold text-navy-900 dark:text-white">
               {feature.title}
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">

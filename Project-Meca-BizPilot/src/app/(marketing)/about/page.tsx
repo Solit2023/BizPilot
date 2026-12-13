@@ -83,15 +83,15 @@ export default function AboutPage() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_10%_0%,rgb(16_185_129/0.15),transparent),radial-gradient(50rem_30rem_at_90%_100%,rgb(37_99_235/0.1),transparent)]" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-1.5 text-sm font-semibold text-brand-700 dark:bg-emerald-500/10 dark:text-emerald-300 mb-6">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-brand-700 dark:bg-emerald-500/10 dark:text-emerald-300 mb-6">
               <CheckCircle2 size={16} aria-hidden />
               Built for Kenyan retailers
             </span>
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl">
+            <h1 className="mt-6 text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl">
               Simple tools.<br />
               <span className="text-brand-500">Smarter businesses.</span>
             </h1>
-            <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
+            <p className="mt-6 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
               BizPilot was born from frustration — watching duka owners juggle notebooks, M-Pesa messages,
               and spreadsheets. We believe running a shop should be simple, not a second full-time job.
             </p>
@@ -113,15 +113,15 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
-              <h2 id="mission-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white">
+              <h2 id="mission-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
                 Our mission: empower every Kenyan retailer
               </h2>
-              <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 leading-7">
+              <p className="mt-6 text-base sm:text-base sm:text-base sm:text-lg text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-7">
                 Over 80% of Kenya&rsquo;s retail economy runs through informal shops &mdash; dukas, kiosks, mini-marts.
                 These businesses create millions of jobs but lack tools designed for their reality:
                 intermittent internet, multi-currency customers, M-Pesa payments, and thin margins.
               </p>
-              <p className="mt-4 text-lg text-slate-600 dark:text-slate-300 leading-7">
+              <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-7">
                 BizPilot gives them the same power as a supermarket chain: real-time inventory,
                 professional invoicing, multi-currency accounting, and actionable insights — all from a phone.
               </p>
@@ -144,19 +144,19 @@ export default function AboutPage() {
               <div className="aspect-square bg-gradient-to-br from-brand-500/20 to-blue-500/10 dark:from-emerald-500/20 dark:to-blue-500/10 rounded-3xl p-1">
                 <div className="aspect-square bg-white/80 dark:bg-navy-800/80 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
                   <div className="text-6xl font-bold text-brand-500 mb-2">10K+</div>
-                  <div className="text-lg text-slate-600 dark:text-slate-300">Shops powered</div>
+                  <div className="text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">Shops powered</div>
                   <div className="mt-8 grid grid-cols-3 gap-4 text-center">
                     <div>
                       <div className="text-2xl font-bold text-navy-900 dark:text-white">99.9%</div>
-                      <div className="text-sm text-slate-500">Uptime</div>
+                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Uptime</div>
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-navy-900 dark:text-white">&lt;2s</div>
-                      <div className="text-sm text-slate-500">POS speed</div>
+                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">POS speed</div>
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-navy-900 dark:text-white">4</div>
-                      <div className="text-sm text-slate-500">Currencies</div>
+                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Currencies</div>
                     </div>
                   </div>
                 </div>
@@ -170,10 +170,10 @@ export default function AboutPage() {
       <section className="py-24 bg-slate-50 dark:bg-navy-900" aria-labelledby="values-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 id="values-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white">
+            <h2 id="values-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
               Our values
             </h2>
-            <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
               These aren&rsquo;t wall posters. They&rsquo;re the lens every product decision passes through.
             </p>
           </div>
@@ -183,8 +183,8 @@ export default function AboutPage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 group-hover:bg-brand-500 group-hover:text-white dark:bg-emerald-500/10 dark:text-emerald-300 dark:group-hover:bg-emerald-500 dark:group-hover:text-navy-950 transition-colors mb-4">
                   <value.icon size={24} aria-hidden />
                 </div>
-                <h3 className="text-xl font-bold text-navy-900 dark:text-white">{value.title}</h3>
-                <p className="mt-3 text-slate-600 dark:text-slate-300 leading-6">{value.description}</p>
+                <h3 className="text-lg sm:text-xl font-bold text-navy-900 dark:text-white">{value.title}</h3>
+                <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-6">{value.description}</p>
               </article>
             ))}
           </div>
@@ -195,10 +195,10 @@ export default function AboutPage() {
       <section className="py-24 bg-white dark:bg-navy-950" aria-labelledby="diff-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 id="diff-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white">
+            <h2 id="diff-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
               Why BizPilot is different
             </h2>
-            <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
               Not just features — fundamental architecture choices that matter for Kenyan retail.
             </p>
           </div>
@@ -222,10 +222,10 @@ export default function AboutPage() {
       <section className="py-24 bg-slate-50 dark:bg-navy-900" aria-labelledby="team-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 id="team-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white">
+            <h2 id="team-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
               The team behind BizPilot
             </h2>
-            <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
               Former Safaricom, Stripe, Twiga, Flutterwave — united by one mission.
             </p>
           </div>
@@ -248,10 +248,10 @@ export default function AboutPage() {
       <section className="py-24 bg-navy-900 dark:bg-navy-950 relative overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_50%,rgb(16_185_129/0.15),transparent)]" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
             Ready to run a smarter business?
           </h2>
-          <p className="mt-4 text-lg text-slate-300 max-w-2xl mx-auto">
+          <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
             Join thousands of Kenyan retailers saving hours every week with BizPilot.
           </p>
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">

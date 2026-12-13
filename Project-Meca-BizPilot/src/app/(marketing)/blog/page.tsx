@@ -80,10 +80,10 @@ export default async function BlogIndexPage({
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_10%_0%,rgb(16_185_129/0.15),transparent),radial-gradient(50rem_30rem_at_90%_100%,rgb(37_99_235/0.1),transparent)]" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-4xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl">
               BizPilot Blog
             </h1>
-            <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
+            <p className="mt-6 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
               Tips, guides, and insights for Kenyan retailers. Learn how to digitize your duka,
               manage inventory, and grow your business with confidence.
             </p>
@@ -154,7 +154,7 @@ export default async function BlogIndexPage({
                       ))}
                     </div>
                     <Link href={`/blog/${post.slug}`}>
-                      <h3 className="text-xl font-bold text-navy-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-500 transition-colors mb-2 line-clamp-2">
+                      <h3 className="text-lg sm:text-xl font-bold text-navy-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-500 transition-colors mb-2 line-clamp-2">
                         {post.title}
                       </h3>
                     </Link>
@@ -162,7 +162,7 @@ export default async function BlogIndexPage({
                       {post.description}
                     </p>
                     <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
-                      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-2 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                         <Calendar size={14} aria-hidden />
                         <time dateTime={post.date}>{new Date(post.date).toLocaleDateString("en-KE", { year: "numeric", month: "long", day: "numeric" })}</time>
                         {post.readingTime && (

@@ -1,0 +1,38 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="navy" x1="18" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172D50"/>
+      <stop offset="1" stop-color="#0b1730"/>
+    </linearGradient>
+    <linearGradient id="green" x1="42" y1="82" x2="91" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#059669"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer compass body -->
+  <circle cx="64" cy="64" r="54" fill="url(#navy)"/>
+  <circle cx="64" cy="64" r="48" stroke="#526783" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="42" stroke="#71839A" stroke-opacity=".5" stroke-width="1"/>
+
+  <!-- Compass direction markers -->
+  <path d="M64 14V23 M64 105V114 M14 64H23 M105 64H114"
+        stroke="#D5DFEA" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28.6 28.6L34.5 34.5 M93.5 93.5L99.4 99.4
+           M99.4 28.6L93.5 34.5 M34.5 93.5L28.6 99.4"
+        stroke="#71839A" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- North marker -->
+  <path d="M64 7L70 22H58L64 7Z" fill="#10B981"/>
+
+  <!-- Main navigation arrow -->
+  <path d="M37 91L88 30L96 22L91 45L75 91L65 73L37 91Z"
+        fill="url(#green)"/>
+  <path d="M37 91L88 30L65 73L37 91Z" fill="#059669"/>
+  <path d="M65 73L88 30L91 45L75 91Z" fill="#34D399"/>
+
+  <!-- Central pivot -->
+  <circle cx="65" cy="73" r="5" fill="#0b1730"/>
+  <circle cx="65" cy="73" r="2" fill="#D1FAE5"/>
+</svg>

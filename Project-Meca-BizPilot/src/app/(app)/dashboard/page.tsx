@@ -580,13 +580,13 @@ const financialBreakdown = financialCurrencies.map((currency) => {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/sales"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600 active:scale-[0.99]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm text-sm sm:text-base font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600 active:scale-[0.99]"
             >
               <Plus size={18} aria-hidden /> Record a sale
             </Link>
             <Link
               href="/invoices"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 active:scale-[0.99]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm text-sm sm:text-base font-semibold text-white backdrop-blur transition hover:bg-white/20 active:scale-[0.99]"
             >
               <FilePlus2 size={18} aria-hidden /> New invoice
             </Link>
@@ -744,12 +744,12 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                 <div className="mt-2 space-y-1">
                   {outstandingSummaries.length > 0 ? (
                     outstandingSummaries.map((summary) => (
-                      <p key={summary.currency} className="text-xl font-bold tracking-tight text-navy-900 dark:text-white">
+                      <p key={summary.currency} className="text-lg sm:text-xl font-bold tracking-tight text-navy-900 dark:text-white">
                         {summary.currency} {formatMoney(summary.amount)}
                       </p>
                     ))
                   ) : (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Nothing outstanding all paid.</p>
+                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Nothing outstanding all paid.</p>
                   )}
                 </div>
               </article>
@@ -766,7 +766,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                     {recentInvoices.map((invoice) => (
                       <li key={invoice.id} className="flex items-center justify-between gap-3 py-3">
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-navy-900 dark:text-white">{invoice.invoice_number}</p>
+                          <p className="truncate text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{invoice.invoice_number}</p>
                           <p className="text-xs text-slate-400">{invoice.issued_at?.slice(0, 10)}</p>
                         </div>
                         <div className="shrink-0 text-right">
@@ -779,7 +779,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">No invoices created yet. Create your first invoice to bill a customer.</p>
+                  <p className="mt-3 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">No invoices created yet. Create your first invoice to bill a customer.</p>
                 )}
               </article>
 
@@ -794,7 +794,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                       </p>
                     ))
                   ) : (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">No invoice payments recorded yet.</p>
+                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">No invoice payments recorded yet.</p>
                   )}
                 </div>
               </article>
@@ -813,7 +813,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
           <Link href="/reports" className="text-sm font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-500">Open reports</Link>
         </div>
         {financialBreakdown.length === 0 ? (
-          <p className="mt-5 text-sm text-slate-500 dark:text-slate-400">No financial activity recorded in the last seven days.</p>
+          <p className="mt-5 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">No financial activity recorded in the last seven days.</p>
         ) : (
           <div className="mt-6 space-y-8">
             {financialBreakdown.map((item) => {
@@ -872,7 +872,7 @@ const financialBreakdown = financialCurrencies.map((currency) => {
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-500 group-hover:text-white dark:bg-emerald-500/10 dark:text-emerald-300">
                   <Icon size={19} aria-hidden />
                 </span>
-                <span className="mt-3 block font-semibold text-navy-900 dark:text-white">{module.name}</span>
+                <span className="mt-3 block text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{module.name}</span>
                 <span className="mt-1 block text-sm leading-5 text-slate-500 dark:text-slate-400">{module.description}</span>
               </Link>
             );

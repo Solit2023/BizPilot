@@ -849,7 +849,7 @@ export default function SalesPage() {
         <ScrollReveal>
          <section className="bg-white border rounded-xl p-6 mb-8">
 
-          <h2 className="text-xl font-bold mb-2">
+          <h2 className="text-lg sm:text-xl font-bold mb-2">
             Record a sale
           </h2>
 
@@ -908,7 +908,7 @@ export default function SalesPage() {
                             : "border-slate-200 bg-white hover:border-brand-500/60 dark:border-white/10 dark:bg-navy-800"
                         }`}
                       >
-                        <span className="block truncate text-sm font-semibold text-navy-900 dark:text-white">{product.name}</span>
+                        <span className="block truncate text-sm text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{product.name}</span>
                         <span className="mt-0.5 block text-xs text-slate-400">
                           {outOfStock ? "Out of stock" : `${product.quantity_on_hand} ${product.unit} available`}
                         </span>
@@ -919,7 +919,7 @@ export default function SalesPage() {
                     );
                   })}
                   {filteredProducts.length === 0 && (
-                    <p className="col-span-full rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-white/5">
+                    <p className="col-span-full rounded-2xl bg-slate-50 px-4 py-6 text-center text-xs sm:text-xs sm:text-sm text-slate-500 dark:bg-white/5">
                       No products match “{productSearch}”. Try a different name or SKU.
                     </p>
                   )}
@@ -1008,7 +1008,7 @@ export default function SalesPage() {
                         <div key={item.product_id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-navy-900 dark:text-white">{product.name}</p>
+                              <p className="truncate text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{product.name}</p>
                               <p className="text-xs text-slate-400">
                                 {business ? formatMoney(item.unit_price_minor, business.base_currency) : "—"} × {item.quantity} {product.unit}
                               </p>
@@ -1335,7 +1335,7 @@ export default function SalesPage() {
 
                   <div className="border-t pt-3 flex justify-between">
                     <span className="font-bold">Total</span>
-                    <span className="text-xl font-bold">
+                    <span className="text-lg sm:text-xl font-bold">
                       {business
                         ? formatMoney(total, business.base_currency)
                         : "—"}
@@ -1418,7 +1418,7 @@ export default function SalesPage() {
         <ScrollReveal>
           <section className="bg-white border border-amber-200 rounded-xl p-6">
             <div className="mb-5">
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 Unassigned Outstanding Balances
               </h2>
 
@@ -1647,7 +1647,7 @@ export default function SalesPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-xl font-bold">
+              <h2 className="text-lg sm:text-xl font-bold">
                 Sales history
               </h2>
 

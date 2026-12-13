@@ -441,14 +441,14 @@ export default function CashFlowPage() {
             <div className="flex shrink-0 items-center justify-end gap-2">
               <button
                 onClick={exportCSV}
-                className="whitespace-nowrap rounded-xl bg-emerald-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 sm:px-5 sm:py-2.5 sm:text-sm"
+                className="whitespace-nowrap rounded-xl bg-emerald-600 px-2.5 py-2 text-xs text-sm sm:text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 Export CSV
               </button>
 
               <button
                 onClick={() => window.print()}
-                className="whitespace-nowrap rounded-xl bg-blue-600 px-2.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-blue-700 sm:px-5 sm:py-2.5 sm:text-sm"
+                className="whitespace-nowrap rounded-xl bg-blue-600 px-2.5 py-2 text-xs text-sm sm:text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-blue-700 sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 Print PDF
               </button>
@@ -462,7 +462,7 @@ export default function CashFlowPage() {
               <p className="text-xs sm:text-sm font-semibold text-emerald-700">
                 Cash Inflows
               </p>
-              <p className="mt-2 text-base sm:text-xl font-bold text-emerald-800 break-words">
+              <p className="mt-2 text-base sm:text-lg sm:text-xl font-bold text-emerald-800 break-words">
                 {money(cashInflows)}
               </p>
             </div>
@@ -471,7 +471,7 @@ export default function CashFlowPage() {
               <p className="text-xs sm:text-sm font-semibold text-rose-700">
                 Cash Outflows
               </p>
-              <p className="mt-2 text-base sm:text-xl font-bold text-rose-800 break-words">
+              <p className="mt-2 text-base sm:text-lg sm:text-xl font-bold text-rose-800 break-words">
                 {money(cashOutflows)}
               </p>
             </div>
@@ -480,7 +480,7 @@ export default function CashFlowPage() {
               <p className="text-xs sm:text-sm font-semibold text-cyan-700">
                 Net Cash Flow
               </p>
-              <p className={`mt-2 text-base sm:text-xl font-bold break-words ${
+              <p className={`mt-2 text-base sm:text-lg sm:text-xl font-bold break-words ${
                 netCashFlow >= 0 ? "text-emerald-700" : "text-rose-700"
               }`}>
                 {money(netCashFlow)}
@@ -491,7 +491,7 @@ export default function CashFlowPage() {
               <p className="text-xs sm:text-sm font-semibold text-amber-700">
                 Outstanding Customer Balances
               </p>
-              <p className="mt-2 text-base sm:text-xl font-bold text-amber-800 break-words">
+              <p className="mt-2 text-base sm:text-lg sm:text-xl font-bold text-amber-800 break-words">
                 {money(outstandingBalance)}
               </p>
             </div>
@@ -502,12 +502,12 @@ export default function CashFlowPage() {
           <section className="rounded-xl border bg-white p-6 dark:bg-navy-800 dark:border-white/10">
             <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">Money Received</h2>
 
-            <p className="mb-2 text-sm text-slate-500 dark:text-slate-400">Initial sale payments</p>
+            <p className="mb-2 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Initial sale payments</p>
             <p className="mb-4 text-xl font-semibold text-emerald-600 dark:text-emerald-400">
               {money(initialCollections)}
             </p>
 
-            <p className="mb-2 text-sm text-slate-500 dark:text-slate-400">Additional customer payments</p>
+            <p className="mb-2 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">Additional customer payments</p>
             <p className="text-xl font-semibold text-emerald-600 dark:text-emerald-400">
               {money(additionalCollections)}
             </p>
@@ -517,7 +517,7 @@ export default function CashFlowPage() {
             <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">Payments by Method</h2>
 
             {Object.entries(paymentMethods).length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">No payments recorded in this period.</p>
+              <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">No payments recorded in this period.</p>
             ) : (
               <div className="space-y-3">
                 {Object.entries(paymentMethods).map(([method, amount]) => (
@@ -535,12 +535,12 @@ export default function CashFlowPage() {
 
         <section className="mt-6 rounded-xl border bg-white p-6 dark:bg-navy-800 dark:border-white/10">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Daily Cash Flow Trend</h2>
-          <p className="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mb-6 mt-1 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Money received compared with money spent each day
           </p>
 
           {dailyCashFlow.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               No cash flow activity recorded in this period.
             </p>
           ) : (
@@ -608,7 +608,7 @@ export default function CashFlowPage() {
           <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">Cash Outflows by Expense</h2>
 
           {periodExpenses.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">No expenses recorded in this period.</p>
+            <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">No expenses recorded in this period.</p>
           ) : (
             <div className="space-y-3">
               {Object.entries(

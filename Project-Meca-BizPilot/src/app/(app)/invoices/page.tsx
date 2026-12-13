@@ -933,7 +933,7 @@ async function updateInvoiceStatus(
 
 
         <section className="bg-white border rounded-xl p-6 mb-8">
-          <h2 className="text-xl font-bold mb-5">
+          <h2 className="text-lg sm:text-xl font-bold mb-5">
             <h2>
             {editingInvoiceId ? "Edit Invoice" : "Create Invoice"}
           </h2>
@@ -1164,7 +1164,7 @@ async function updateInvoiceStatus(
 
                   <div className="flex justify-between border-t pt-3">
                     <span className="font-bold">Invoice total</span>
-                    <span className="text-xl font-bold text-emerald-700">
+                    <span className="text-lg sm:text-xl font-bold text-emerald-700">
                       {formatMoney(totalMinor, invoiceCurrency)}
                     </span>
                   </div>
@@ -1206,7 +1206,7 @@ async function updateInvoiceStatus(
         <section className="bg-white border rounded-xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-xl font-bold">
+              <h2 className="text-lg sm:text-xl font-bold">
                 Invoice history
               </h2>
 
@@ -1349,7 +1349,7 @@ async function updateInvoiceStatus(
         <section className="bg-white border rounded-xl p-6 mb-8">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h2 className="text-xl font-bold">Invoice Details</h2>
+              <h2 className="text-lg sm:text-xl font-bold">Invoice Details</h2>
               <button
                 type="button"
                 onClick={() => downloadInvoicePDF(selectedInvoice)}

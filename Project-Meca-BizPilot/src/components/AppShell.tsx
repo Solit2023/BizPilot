@@ -25,6 +25,7 @@ import {
   Users,
   Wallet,
   X,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -90,12 +91,18 @@ interface AlertItem {
   tone: "amber" | "rose";
 }
 
+
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-lg font-black text-white shadow-lg shadow-brand-500/30">
-        B
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg shadow-brand-500/20">
+        <img
+          src="/bizpilot-mark.svg"
+          alt="BizPilot"
+          className="h-full w-full object-contain"
+        />
       </span>
+
       {!compact && (
         <span className="leading-tight">
           <span className="block text-lg font-bold tracking-tight text-white">
@@ -109,6 +116,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
     </span>
   );
 }
+
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -531,8 +539,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
             >
               <Menu size={22} aria-hidden />
             </button>
-            <Link href="/dashboard" className="lg:hidden" aria-label="BizPilot home">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-lg font-black text-white">B</span>
+            <Link href="/dashboard" className="lg:hidden shrink-0" aria-label="BizPilot home">
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm">
+                <img
+                  src="/bizpilot-mark.svg"
+                  alt="BizPilot"
+                  className="h-full w-full object-contain"
+                />
+              </span>
             </Link>
             <div className="min-w-0 lg:hidden">
               <p className="truncate text-sm font-bold text-navy-900 dark:text-white">{business?.name ?? "BizPilot"}</p>
@@ -571,7 +585,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               {searchOpen && query.trim().length >= 2 && (
                 <div className="bp-card absolute inset-x-0 top-full z-50 mt-2 max-h-96 overflow-y-auto p-2">
                   {results.length === 0 ? (
-                    <p className="px-3 py-4 text-sm text-slate-500">No matches for “{query.trim()}”.</p>
+                    <p className="px-3 py-4 text-xs sm:text-xs sm:text-sm text-slate-500">No matches for “{query.trim()}”.</p>
                   ) : (
                     results.map((r, i) => (
                       <Link
@@ -580,7 +594,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                         className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-navy-900 dark:text-white">{r.label}</span>
+                          <span className="block truncate text-sm text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{r.label}</span>
                           {r.sub && <span className="block truncate text-xs text-slate-400">{r.sub}</span>}
                         </span>
                         <span className="bp-chip shrink-0 bg-brand-50 text-brand-700 dark:bg-emerald-500/10 dark:text-emerald-300">{r.kind}</span>
@@ -623,7 +637,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   <div className="bp-card absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] p-2">
                     <p className="px-3 pb-1 pt-2 text-sm font-bold text-navy-900 dark:text-white">Needs attention</p>
                     {alerts.length === 0 ? (
-                      <p className="px-3 py-4 text-sm text-slate-500">All clear — no overdue invoices or low stock right now.</p>
+                      <p className="px-3 py-4 text-xs sm:text-xs sm:text-sm text-slate-500">All clear — no overdue invoices or low stock right now.</p>
                     ) : (
                       alerts.map((a, i) => (
                         <Link
@@ -633,7 +647,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                         >
                           <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.tone === "rose" ? "bg-rose-500" : "bg-amber-500"}`} />
                           <span className="min-w-0">
-                            <span className="block text-sm font-semibold text-navy-900 dark:text-white">{a.label}</span>
+                            <span className="block text-sm text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{a.label}</span>
                             <span className="block text-xs text-slate-400">{a.sub}</span>
                           </span>
                         </Link>
@@ -666,6 +680,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
                     <Link href="/settings" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/5">
                       <Settings size={17} aria-hidden /> Settings
                     </Link>
+                    <Link
+                      href="/"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/5"
+                    >
+                      <Globe size={17} aria-hidden />
+                      Visit Website
+                    </Link>
                     <button
                       type="button"
                       onClick={handleSignOut}
@@ -697,7 +718,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               {searchOpen && query.trim().length >= 2 && (
                 <div className="bp-card absolute inset-x-4 top-full z-50 mt-1 max-h-96 overflow-y-auto p-2 sm:inset-x-6">
                   {results.length === 0 ? (
-                    <p className="px-3 py-4 text-sm text-slate-500">No matches for “{query.trim()}”.</p>
+                    <p className="px-3 py-4 text-xs sm:text-xs sm:text-sm text-slate-500">No matches for “{query.trim()}”.</p>
                   ) : (
                     results.map((r, i) => (
                       <Link
@@ -706,7 +727,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                         className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-navy-900 dark:text-white">{r.label}</span>
+                          <span className="block truncate text-sm text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{r.label}</span>
                           {r.sub && <span className="block truncate text-xs text-slate-400">{r.sub}</span>}
                         </span>
                         <span className="bp-chip shrink-0 bg-brand-50 text-brand-700 dark:bg-emerald-500/10 dark:text-emerald-300">{r.kind}</span>

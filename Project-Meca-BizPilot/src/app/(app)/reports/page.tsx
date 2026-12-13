@@ -756,7 +756,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-indigo-700">
               Total sales
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(totalSalesValue, reportCurrency)}
             </h3>
           </div>
@@ -767,7 +767,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-indigo-700">
               Net sales (excluding tax)
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(netSales, reportCurrency)}
             </h3>
           </div>
@@ -778,7 +778,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-blue-700">
               Money collected
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(totalCollected, reportCurrency)}
             </h3>
           </div>
@@ -789,7 +789,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-amber-700">
               Cost of goods sold
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-[#0B1730] break-words">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-[#0B1730] break-words">
               {formatReportMoney(totalCost, reportCurrency)}
             </h3>
           </div>
@@ -800,7 +800,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-emerald-700">
               Gross profit
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-emerald-800">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-emerald-800">
               {formatReportMoney(grossProfit, reportCurrency)}
             </h3>
           </div>
@@ -811,7 +811,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-cyan-700">
               Gross profit margin
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
               {grossProfitMargin.toFixed(2)}%
             </h3>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -825,7 +825,7 @@ function printReport() {
             <p className="text-[11px] sm:text-sm font-semibold text-rose-700">
               Total business expenses
             </p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-rose-700">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-rose-700">
 
               {formatReportMoney(totalExpenses, reportCurrency)}
             </h3>
@@ -835,7 +835,7 @@ function printReport() {
           <ScrollReveal className="report-reveal" delay={0.42}>
           <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-teal-300">
             <p className="text-[11px] sm:text-sm font-semibold text-teal-700">Net profit after expenses</p>
-            <h3 className="mt-2 text-sm sm:text-xl font-bold text-teal-800">
+            <h3 className="mt-2 text-sm sm:text-lg sm:text-xl font-bold text-teal-800">
               {formatReportMoney(netProfit, reportCurrency)}
             </h3>
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1075,7 +1075,7 @@ function printReport() {
       Product profitability
     </h2>
 
-    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
       Products ranked by gross profit after allocated discounts.
     </p>
 
@@ -1148,7 +1148,7 @@ function printReport() {
       Lowest-profit products
     </h2>
 
-    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
       Products ranked from lowest to highest gross profit.
     </p>
 

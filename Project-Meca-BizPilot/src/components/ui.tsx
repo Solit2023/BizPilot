@@ -71,7 +71,7 @@ export function StatCard({
           </span>
         )}
       </div>
-      <p className="mt-2 break-words text-xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-2xl">
+      <p className="mt-2 break-words text-lg sm:text-xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-2xl">
         {value}
       </p>
       <div className="mt-1.5 flex flex-wrap items-center gap-2">

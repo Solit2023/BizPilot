@@ -141,36 +141,36 @@ export default function LandingPage() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_10%_0%,rgb(16_185_129/0.15),transparent),radial-gradient(50rem_30rem_at_90%_100%,rgb(37_99_235/0.1),transparent)]" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-1.5 text-sm font-semibold text-brand-700 dark:bg-emerald-500/10 dark:text-emerald-300 mb-6">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-brand-700 dark:bg-emerald-500/10 dark:text-emerald-300 mb-6">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500" />
               </span>
               Now with multi-currency & offline POS
             </span>
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl lg:text-6xl leading-[1.1]">
+            <h1 className="mt-6 text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl lg:text-6xl leading-[1.1]">
               Simple tools.<br />
               <span className="text-brand-500">Smarter businesses.</span>
             </h1>
-            <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
+            <p className="mt-6 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
               BizPilot simplifies business management worldwide with tools for sales, inventory, expenses, invoicing, and cash flow — all in one mobile-first platform.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/signup"
-                className="bp-btn-primary w-full sm:w-auto text-lg px-8 py-4"
+                className="bp-btn-primary w-full sm:w-auto text-base sm:text-lg px-8 py-4"
               >
                 Start free trial
                 <ArrowRight size={20} className="ml-2" aria-hidden />
               </Link>
               <Link
                 href="/features"
-                className="bp-btn-secondary w-full sm:w-auto text-lg px-8 py-4"
+                className="bp-btn-secondary w-full sm:w-auto text-base sm:text-lg px-8 py-4"
               >
                 View features
               </Link>
             </div>
-            <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-6 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               No credit card required · 14-day free trial · Cancel anytime
             </p>
           </div>
@@ -227,10 +227,10 @@ export default function LandingPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, i) => (
              <ScrollReveal key={i} delay={i * 0.10} className="text-center">
-                <div className="text-4xl sm:text-5xl font-bold text-navy-900 dark:text-white tracking-tight">
+                <div className="text-3xl sm:text-5xl font-bold text-navy-900 dark:text-white tracking-tight">
                   {stat.value}
                 </div>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{stat.label}</p>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{stat.label}</p>
               </ScrollReveal>
             ))}
           </div>
@@ -241,10 +241,10 @@ export default function LandingPage() {
       <section className="py-24 bg-white dark:bg-navy-950" aria-labelledby="features-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 id="features-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white">
+            <h2 id="features-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
               Everything you need to run your shop
             </h2>
-            <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
               Built for Kenyan retail — fast, offline-capable, and multi-currency from day one.
             </p>
           </div>
@@ -255,8 +255,8 @@ export default function LandingPage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 group-hover:bg-brand-500 group-hover:text-white dark:bg-emerald-500/10 dark:text-emerald-300 dark:group-hover:bg-emerald-500 dark:group-hover:text-navy-950 transition-colors">
                   <feature.icon size={24} aria-hidden />
                 </div>
-                <h3 className="mt-5 text-xl font-bold text-navy-900 dark:text-white">{feature.title}</h3>
-                <p className="mt-3 text-slate-600 dark:text-slate-300 leading-6">{feature.description}</p>
+                <h3 className="mt-5 text-lg sm:text-xl font-bold text-navy-900 dark:text-white">{feature.title}</h3>
+                <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-6">{feature.description}</p>
                 </article>
              </ScrollReveal>
             ))}
@@ -268,10 +268,10 @@ export default function LandingPage() {
       <section className="py-24 bg-slate-50 dark:bg-navy-900" aria-labelledby="testimonials-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 id="testimonials-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white">
+            <h2 id="testimonials-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
               Trusted by growing businesses
             </h2>
-            <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
               Discover how business owners use BizPilot to simplify sales, manage inventory, and stay in control of their businesses.
             </p>
           </div>
@@ -284,14 +284,14 @@ export default function LandingPage() {
                     <Star key={j} size={16} className="text-amber-400 fill-current" aria-hidden />
                   ))}
                 </div>
-                <p className="text-slate-600 dark:text-slate-300 leading-7 mb-6">&ldquo;{testimonial.quote}&rdquo;</p>
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-7 mb-6">&ldquo;{testimonial.quote}&rdquo;</p>
                 <div className="flex items-center gap-4">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-white font-bold text-lg">
                     {testimonial.avatar}
                   </div>
                   <div>
-                    <p className="font-semibold text-navy-900 dark:text-white">{testimonial.author}</p>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">{testimonial.role}</p>
+                    <p className="text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{testimonial.author}</p>
+                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">{testimonial.role}</p>
                   </div>
                 </div>
               </article>
@@ -306,23 +306,23 @@ export default function LandingPage() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_50%,rgb(16_185_129/0.15),transparent)]" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <h2 id="cta-heading" className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            <h2 id="cta-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
               Join 10,000+ Kenyan retailers running smarter businesses
             </h2>
-            <p className="mt-4 text-lg text-slate-300">
+            <p className="mt-4 text-base sm:text-lg text-slate-300">
               Start your 14-day free trial. No credit card required. Cancel anytime.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-8 py-4 text-base sm:text-lg text-sm sm:text-base font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600"
               >
                 Start free trial
                 <ArrowRight size={20} aria-hidden />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/20 bg-white/10 px-8 py-4 text-lg font-semibold text-white backdrop-blur transition hover:bg-white/20"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-white/20 bg-white/10 px-8 py-4 text-base sm:text-lg text-sm sm:text-base font-semibold text-white backdrop-blur transition hover:bg-white/20"
               >
                 Contact sales
               </Link>
@@ -338,8 +338,8 @@ export default function LandingPage() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 mx-auto mb-3">
                     <item.icon size={24} className="text-brand-500" aria-hidden />
                   </div>
-                  <h3 className="font-semibold text-white">{item.label}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{item.desc}</p>
+                  <h3 className="text-sm sm:text-base font-semibold text-white">{item.label}</h3>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-400">{item.desc}</p>
                 </ScrollReveal>
               ))}
             </div>

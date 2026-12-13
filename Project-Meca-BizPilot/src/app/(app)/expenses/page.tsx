@@ -336,7 +336,7 @@ export default function ExpensesPage() {
               })}
             </h2>
 
-            <p className="text-sm text-slate-400 dark:text-slate-500 mt-2">
+            <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500 mt-2">
               Based on the latest 50 expenses
             </p>
           </div>
@@ -352,7 +352,7 @@ export default function ExpensesPage() {
               {expenses.length}
             </h2>
 
-            <p className="text-sm text-slate-400 dark:text-slate-500 mt-2">
+            <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-500 mt-2">
               Latest expense records
             </p>
           </div>

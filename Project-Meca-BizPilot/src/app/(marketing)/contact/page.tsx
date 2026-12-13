@@ -91,10 +91,10 @@ export default function ContactPage() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_10%_0%,rgb(16_185_129/0.15),transparent),radial-gradient(50rem_30rem_at_90%_100%,rgb(37_99_235/0.1),transparent)]" aria-hidden />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-4xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl">
               Get in touch
             </h1>
-            <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
+            <p className="mt-6 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-7">
               Have questions? Want to partner? Need support? We&rsquo;d love to hear from you.
               Fill out the form and we&rsquo;ll respond within 24 hours.
             </p>
@@ -278,7 +278,7 @@ export default function ContactPage() {
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 mb-3 dark:bg-emerald-500/10 dark:text-emerald-300">
                     <item.icon size={24} aria-hidden />
                   </div>
-                  <h3 className="font-semibold text-navy-900 dark:text-white">{item.title}</h3>
+                  <h3 className="text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{item.title}</h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{item.value}</p>
                 </a>
               ))}

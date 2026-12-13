@@ -32,12 +32,17 @@ export default function MarketingHeader({ signedIn }: { signedIn: boolean }) {
 
   return (
     <header className="bp-no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-navy-950/80">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Main navigation">        
         <Link href="/" className="flex items-center gap-2.5" aria-label="BizPilot home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-lg font-black text-white">
-            B
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm">
+            <img
+              src="/bizpilot-mark.svg"
+              alt="BizPilot"
+              className="h-full w-full object-contain"
+            />
           </span>
-          <span className="hidden sm:block text-xl font-bold tracking-tight text-navy-900 dark:text-white">
+
+          <span className="block text-base font-bold tracking-tight text-navy-900 dark:text-white sm:text-xl">
             Biz<span className="text-brand-500">Pilot</span>
           </span>
         </Link>

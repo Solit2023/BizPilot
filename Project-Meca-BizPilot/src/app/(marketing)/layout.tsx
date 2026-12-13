@@ -30,11 +30,11 @@ export default async function MarketingLayout({
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-lg font-black text-white">
                   B
                 </span>
-                <span className="text-xl font-bold tracking-tight text-navy-900 dark:text-white">
+                <span className="text-lg sm:text-xl font-bold tracking-tight text-navy-900 dark:text-white">
                   Biz<span className="text-brand-500">Pilot</span>
                 </span>
               </Link>
-              <p className="mt-4 max-w-xs text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-4 max-w-xs text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                 Simple tools. Smarter businesses. Mobile-first management for Kenyan retail shops.
               </p>
             </div>
@@ -42,31 +42,31 @@ export default async function MarketingLayout({
             <nav aria-label="Product">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-900 dark:text-white">Product</h3>
               <ul className="mt-4 space-y-3">
-                <li><Link href="/features" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Features</Link></li>
-                <li><Link href="/blog" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Blog</Link></li>
-                <li><Link href="/contact" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Contact</Link></li>
+                <li><Link href="/features" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Features</Link></li>
+                <li><Link href="/blog" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Blog</Link></li>
+                <li><Link href="/contact" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Contact</Link></li>
               </ul>
             </nav>
 
             <nav aria-label="Company">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-900 dark:text-white">Company</h3>
               <ul className="mt-4 space-y-3">
-                <li><Link href="/about" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">About</Link></li>
-                <li><Link href="/contact" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Contact</Link></li>
+                <li><Link href="/about" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">About</Link></li>
+                <li><Link href="/contact" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Contact</Link></li>
               </ul>
             </nav>
 
             <nav aria-label="Legal">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-900 dark:text-white">Legal</h3>
               <ul className="mt-4 space-y-3">
-                <li><Link href="/privacy" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Terms of Service</Link></li>
+                <li><Link href="/privacy" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="text-xs sm:text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition">Terms of Service</Link></li>
               </ul>
             </nav>
           </div>
 
           <div className="mt-12 border-t border-slate-200 pt-8 dark:border-white/10">
-            <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-center text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               &copy; {new Date().getFullYear()} BizPilot. All rights reserved. Powered by <a href="https://solitech.co.ke" className="text-brand-600 hover:text-brand-500 dark:hover:text-brand-400 transition">SoliTech</a>.
             </p>
           </div>

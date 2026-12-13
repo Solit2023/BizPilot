@@ -94,16 +94,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const components = {
   h1: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1 className="text-3xl sm:text-4xl font-bold text-navy-900 dark:text-white mb-4" {...props} />
+    <h1 className="text-2xl sm:text-4xl font-bold text-navy-900 dark:text-white mb-4" {...props} />
   ),
   h2: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2 className="text-2xl font-bold text-navy-900 dark:text-white mt-8 mb-4 pt-4 border-t border-slate-200 dark:border-white/10" {...props} />
   ),
   h3: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h3 className="text-xl font-bold text-navy-900 dark:text-white mt-6 mb-3" {...props} />
+    <h3 className="text-lg sm:text-xl font-bold text-navy-900 dark:text-white mt-6 mb-3" {...props} />
   ),
   p: (props: React.HTMLAttributes<HTMLParagraphElement>) => (
-    <p className="text-slate-600 dark:text-slate-300 leading-7 mb-4" {...props} />
+    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-7 mb-4" {...props} />
   ),
   ul: (props: React.HTMLAttributes<HTMLUListElement>) => (
     <ul className="list-disc list-inside space-y-2 text-slate-600 dark:text-slate-300 mb-4" {...props} />
@@ -188,13 +188,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </Link>
             ))}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 dark:text-white mb-4">
+          <h1 className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white mb-4">
             {meta.title}
           </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-300 mb-6 max-w-2xl">
+          <p className="text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-6 max-w-2xl">
             {meta.description}
           </p>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-4 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-1.5">
               <Calendar size={14} aria-hidden />
               <time dateTime={meta.date}>{new Date(meta.date).toLocaleDateString("en-KE", { year: "numeric", month: "long", day: "numeric" })}</time>
@@ -226,7 +226,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         {/* Share */}
         <div className="mt-12 pt-8 border-t border-slate-200 dark:border-white/10">
-          <h3 className="font-semibold text-navy-900 dark:text-white mb-4">Share this article</h3>
+          <h3 className="text-sm sm:text-base font-semibold text-navy-900 dark:text-white mb-4">Share this article</h3>
           <div className="flex flex-wrap gap-3">
             <a
               href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${shareText}`}
@@ -269,7 +269,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     <ArrowLeft size={16} aria-hidden />
                     Previous
                   </div>
-                  <p className="font-semibold text-navy-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-500 transition-colors line-clamp-2">
+                  <p className="text-sm sm:text-base font-semibold text-navy-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-500 transition-colors line-clamp-2">
                     {prevPost.title}
                   </p>
                 </Link>
@@ -285,7 +285,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     Next
                     <ArrowLeft size={16} className="rotate-180" aria-hidden />
                   </div>
-                  <p className="font-semibold text-navy-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-500 transition-colors line-clamp-2">
+                  <p className="text-sm sm:text-base font-semibold text-navy-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-500 transition-colors line-clamp-2">
                     {nextPost.title}
                   </p>
                 </Link>

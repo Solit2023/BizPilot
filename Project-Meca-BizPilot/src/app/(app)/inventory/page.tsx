@@ -511,7 +511,7 @@ async function updateProductLevels(
         <section className="bg-white border rounded-xl p-6 mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-xl font-bold">Low-stock alerts</h2>
+              <h2 className="text-lg sm:text-xl font-bold">Low-stock alerts</h2>
               <p className="text-sm text-gray-500 mt-1">
                 Products at or below their reorder level.
               </p>
@@ -597,13 +597,13 @@ async function updateProductLevels(
         <section className="bg-white border rounded-xl p-6 mb-8">
           <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
             <div>
-              <h2 className="text-xl font-bold">Restock Suggestions</h2>
+              <h2 className="text-lg sm:text-xl font-bold">Restock Suggestions</h2>
               <p className="text-sm text-gray-500 mt-1">
                 Products that need replenishment to reach their target stock.
               </p>
               <Link
                 href="/purchases"
-                className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
+                className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-500 px-4 text-sm text-sm sm:text-base font-semibold text-white transition hover:bg-brand-600"
               >
                 Create a purchase to restock →
               </Link>
@@ -692,7 +692,7 @@ async function updateProductLevels(
 
         <ScrollReveal>
         <section className="bg-white border rounded-xl p-6 mb-8">
-          <h2 className="text-xl font-bold mb-5">Add a product</h2>
+          <h2 className="text-lg sm:text-xl font-bold mb-5">Add a product</h2>
 
           <form
             onSubmit={addProduct}
@@ -787,7 +787,7 @@ async function updateProductLevels(
 
         <ScrollReveal>
         <section className="bg-white border rounded-xl p-6 mb-8">
-          <h2 className="text-xl font-bold mb-2">Adjust stock</h2>
+          <h2 className="text-lg sm:text-xl font-bold mb-2">Adjust stock</h2>
           <p className="text-sm text-gray-500 mb-5">
             Record stock received or stock removed. Every adjustment is saved
             in the movement history.
@@ -881,7 +881,7 @@ async function updateProductLevels(
                 {editingProduct && (
         <ScrollReveal>
           <section className="bg-white border rounded-xl p-6 mb-8">
-            <h2 className="text-xl font-bold mb-2">
+            <h2 className="text-lg sm:text-xl font-bold mb-2">
               Edit product: {editingProduct.name}
             </h2>
 
@@ -1003,8 +1003,8 @@ async function updateProductLevels(
         <ScrollReveal>
         <section className="bp-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-navy-900 dark:text-white">Product list</h2>
-            <p className="text-sm text-slate-400">
+            <h2 className="text-lg sm:text-xl font-bold text-navy-900 dark:text-white">Product list</h2>
+            <p className="text-xs sm:text-sm text-slate-400">
               Showing {filteredProducts.length} of {products.length}
             </p>
           </div>
@@ -1044,7 +1044,7 @@ async function updateProductLevels(
               No products yet. Add your first product above.
             </p>
           ) : filteredProducts.length === 0 ? (
-            <p className="mt-5 rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500 dark:bg-white/5">
+            <p className="mt-5 rounded-2xl bg-slate-50 px-4 py-8 text-center text-xs sm:text-xs sm:text-sm text-slate-500 dark:bg-white/5">
               No products match your search and filters. Try clearing them.
             </p>
           ) : (
@@ -1056,7 +1056,7 @@ async function updateProductLevels(
                   <article key={product.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-navy-900 dark:text-white">{product.name}</p>
+                        <p className="truncate text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{product.name}</p>
                         <p className="text-xs text-slate-400">{product.sku || "No SKU"} · {product.quantity_on_hand} {product.unit} on hand</p>
                       </div>
                       <span className={`bp-chip shrink-0 ${isLow ? "bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"}`}>
@@ -1064,7 +1064,7 @@ async function updateProductLevels(
                       </span>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3">
-                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                      <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                         Selling <span className="font-bold text-navy-900 dark:text-white">{formatMoney(product.sale_price_minor, product.currency)}</span>
                       </p>
                       <button
@@ -1176,7 +1176,7 @@ async function updateProductLevels(
         <section className="bp-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-xl font-bold text-navy-900 dark:text-white">Stock movement history</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-navy-900 dark:text-white">Stock movement history</h2>
               <p className="text-sm text-gray-500 mt-1">
                 The 50 most recent movements for this business.
               </p>

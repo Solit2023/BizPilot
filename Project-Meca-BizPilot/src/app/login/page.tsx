@@ -169,7 +169,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-[#10B981] p-3.5 font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-600 disabled:opacity-50"
+              className="w-full rounded-xl bg-[#10B981] p-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-600 disabled:opacity-50"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
@@ -187,7 +187,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 font-semibold !text-white transition hover:bg-gray-50 disabled:opacity-50"
           >
             <svg
               viewBox="0 0 48 48"
