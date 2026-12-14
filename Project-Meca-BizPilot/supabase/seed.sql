@@ -1,0 +1,5 @@
+-- Local development seed placeholder.
+-- Intentionally empty: BizPilot creates data through the application
+-- (onboarding RPC -> business workspace). Add local-only fixtures here
+-- if needed; this file is only executed by `supabase db reset` locally
+-- and must never contain production data or secrets.

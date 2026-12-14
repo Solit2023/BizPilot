@@ -187,9 +187,10 @@ drop policy if exists "members can manage invoice payments" on public.invoice_pa
 create policy "members can read invoice payments" on public.invoice_payments for select using (public.is_business_member(business_id));
 create policy "members can manage invoice payments" on public.invoice_payments for all using (public.is_business_member(business_id)) with check (public.is_business_member(business_id));
 
-drop policy if exists "members can update business" on public.businesses;
-create policy "members can update business" on public.businesses for update
-  using (public.is_business_member(id)) with check (public.is_business_member(id));
+-- NOTE: no businesses UPDATE policy is created here. The foundation
+-- migration owns the owner-only "owners can update business" policy
+-- (owner_id = auth.uid()), matching the hosted database. A member-wide
+-- permissive policy here would OR-combine with it and widen access.
 
 -- ---------------------------------------------------------------------------
 -- Document-number sequences
@@ -271,7 +272,8 @@ begin
   returning id into v_business_id;
 
   insert into public.business_members (business_id, user_id, role)
-  values (v_business_id, v_owner, 'owner');
+  values (v_business_id, v_owner, 'owner')
+  on conflict (business_id, user_id) do nothing; -- trigger may have inserted already
 
   return v_business_id;
 end
