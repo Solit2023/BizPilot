@@ -70,7 +70,9 @@ export default function DeviceShowcase() {
             <div className="flex min-h-[185px] flex-col rounded bg-[#0b1930] p-3 sm:min-h-[260px] sm:p-5 lg:min-h-[300px]">
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500 font-black text-white">B</span>
+                  <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-md bg-white">
+                    <img src="/bizpilot-mark.svg" alt="" className="h-full w-full object-contain" />
+                  </span>
                   <span className="text-xs font-bold text-white sm:text-sm">BizPilot</span>
                 </div>
                 <div className="flex gap-3 text-[8px] text-slate-400 sm:text-xs">

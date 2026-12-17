@@ -1,0 +1,40 @@
+---
+title: "Security and privacy in BizPilot"
+description: "How sign-in, business-level data isolation and secure sessions protect your records — and the habits that keep your account safe."
+category: "Security and Privacy"
+updated: "2026-12-13"
+keywords: "security privacy isolation rls password sign out shared device data protection"
+---
+
+Your business records should only ever be visible to your business. Here is how BizPilot enforces that, and your part in it.
+
+## Authentication
+
+Accounts use Supabase Auth: email and password, Google sign-in, and emailed password-reset links. Passwords are never stored or handled by BizPilot itself.
+
+## Business-level isolation
+
+Every record belongs to a business workspace. Database Row Level Security policies check that you are a member of that business before any read or write — including the functions that record sales, payments and purchases, which refuse to act for non-members. Records also cannot reference another business's customers or products.
+
+## Sessions on shared devices
+
+BizPilot registers a service worker for offline support, and signing out deletes cached app data for your workspace from that browser. Still: on a shared shop phone or computer, sign out when you finish, every time.
+
+## Your responsibilities
+
+- Use a unique password you do not reuse on other services.
+- Do not share your login. If several staff use one device, that is a deliberate choice — understand that actions carry your account's authority.
+- Export and keep your own copies of important statements and invoices (CSV/PDF) as your business record.
+
+## Roles and the activity log
+
+What a team member can do depends on their role, enforced in the database itself (not just hidden buttons):
+
+- **Owner / Admin** — full operations, business settings and team management.
+- **Manager** — sales, inventory, purchases, invoices, expenses and reports.
+- **Cashier** — record sales and customer/invoice payments at the counter.
+- **Viewer** — read-only.
+
+Manage invites and roles in **Settings → Team & roles**. Changes to sales, payments, stock, expenses, purchases, invoices and team membership are recorded automatically in **Settings → Activity log** (who, what, when) and cannot be edited from the app.
+
+Our [Security & Trust page](/security) describes current controls and limits in full, and the [Privacy Policy](/privacy) explains data handling.

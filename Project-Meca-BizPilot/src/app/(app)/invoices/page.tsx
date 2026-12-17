@@ -532,6 +532,34 @@ async function updateInvoiceStatus(
   }
 }
 
+  /**
+   * Open WhatsApp with a ready-to-send invoice summary. This uses the
+   * ordinary wa.me share link (the user picks the contact and sends it
+   * themselves) — BizPilot does not connect to the WhatsApp Business API
+   * and cannot attach the PDF automatically; download the PDF first if
+   * you want to attach it in the chat.
+   */
+  function shareInvoiceOnWhatsApp(invoice: Invoice) {
+    const customer = customers.find((item) => item.id === invoice.customer_id);
+    const money = (amount: number) =>
+      new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: invoice.currency,
+      }).format(amount / 100);
+    const total = Number(invoice.total_minor);
+    const paid = Number(invoice.amount_paid_minor);
+    const balance = total - paid;
+    const lines = [
+      `Hello${customer?.name ? ` ${customer.name}` : ""}, this is ${business?.name || "us"}.`,
+      `Invoice ${invoice.invoice_number} — Total: ${money(total)}.`,
+      balance <= 0
+        ? "This invoice has been paid in full. Thank you!"
+        : `Amount paid so far: ${money(paid)}. Balance due: ${money(balance)}.${invoice.due_at ? ` Due date: ${invoice.due_at}.` : ""}`,
+      "Please keep this message as your payment reference. Karibu sana!",
+    ];
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+  }
+
   function downloadInvoicePDF(invoice: Invoice) {
   const doc = new jsPDF();
 
@@ -1358,6 +1386,17 @@ async function updateInvoiceStatus(
               >
                 Download PDF
               </button>
+              <button
+                type="button"
+                onClick={() => shareInvoiceOnWhatsApp(selectedInvoice)}
+                className="mt-3 ml-3 bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700"
+                aria-label={`Share invoice ${selectedInvoice.invoice_number} on WhatsApp`}
+              >
+                Share on WhatsApp
+              </button>
+              <p className="mt-2 text-xs text-gray-500">
+                Opens WhatsApp with the invoice summary ready to send — attach the PDF above if your customer needs it. BizPilot does not send messages automatically.
+              </p>
 
               {selectedInvoice.status === "draft" &&
         Number(selectedInvoice.amount_paid_minor) === 0 && (

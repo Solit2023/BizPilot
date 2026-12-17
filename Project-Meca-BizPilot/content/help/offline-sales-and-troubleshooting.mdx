@@ -1,0 +1,37 @@
+---
+title: "Offline sales and troubleshooting"
+description: "How the offline sales queue works, what syncs and what does not, plus fixes for common sign-in and loading problems."
+category: "Getting Started"
+updated: "2026-12-13"
+keywords: "offline queue sync no internet troubleshooting error sign in loading reset password"
+---
+
+Networks drop. BizPilot is designed so a dropped connection does not stop the counter.
+
+## How offline sales work
+
+- If you record a sale while offline, it is **queued on that device** and you will see a confirmation that it was saved locally.
+- When the connection returns and you open **Sales**, queued sales replay automatically, in order. Each queued sale is removed from the queue only after it records successfully — a failure halfway keeps the remaining sales queued rather than losing them.
+- Stock updates when the sale syncs.
+
+Other screens (loading reports, downloading statements) need a connection. If a private browsing window blocks local storage, the sale cannot be queued and BizPilot will tell you to reconnect and retry instead of pretending it saved.
+
+## Sign-in problems
+
+- **"Email not confirmed"** — open the confirmation email from sign-up and follow the link, then sign in again.
+- **Wrong password** — use **Forgot password** on the sign-in screen; the reset link arrives by email and lands you on the reset page on any device.
+- **Already have an account** — sign in instead of creating a second account with the same email.
+
+## "No business workspace found"
+
+That means your account has no workspace yet. Complete onboarding once; after that you will go straight to the Dashboard. If you signed in with a different email or Google account than before, you are in a different account — sign in with the original one.
+
+## Loading errors
+
+- Refresh the page; BizPilot re-checks your session with the server.
+- Check your connection, especially for first load after signing out (cached app data is cleared on sign-out for privacy).
+- If a specific record fails to load repeatedly, note the exact screen and message and [contact us](/contact) — screenshots help.
+
+## Still stuck?
+
+Try the [interactive demo](/demo) to confirm how a flow should behave, or reach us via the [contact page](/contact).

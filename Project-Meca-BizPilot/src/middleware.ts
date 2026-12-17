@@ -11,7 +11,17 @@ const PUBLIC_PATHS = [
   "/features",
   "/privacy",
   "/terms",
+  "/pricing",
+  "/demo",
+  "/solutions",
+  "/integrations",
+  "/security",
+  "/help",
+  "/compare",
+  "/calculator",
+  "/stories",
   "/api/contact",
+  "/api/stories",
 ];
 
 function isPathUnder(pathname: string, prefix: string) {

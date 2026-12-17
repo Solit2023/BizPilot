@@ -1,0 +1,38 @@
+---
+title: "Customer payments and balances"
+description: "How customer balances work, how to record a payment against a sale, and how to download a customer statement as CSV or PDF."
+category: "Customers"
+updated: "2026-12-13"
+keywords: "customer balance credit payment outstanding statement csv pdf owe debt"
+---
+
+BizPilot keeps a running picture per customer: what they bought, what they paid, and what is still outstanding.
+
+## How a balance is calculated
+
+For each sale, the outstanding amount is:
+
+**Sale total − amount paid at the time of sale − payments recorded afterwards**
+
+BizPilot sums this per customer and per currency. Amounts in different currencies are never merged into one balance.
+
+## Record a customer payment
+
+1. Open **Customers** and select the customer.
+2. Find the sale with an outstanding balance.
+3. Record a payment with the amount, payment method (M-Pesa, cash, card, bank transfer, cheque or other) and an optional note.
+
+BizPilot refuses a payment larger than the outstanding balance, so balances cannot be overpaid by mistake. The customer's outstanding total updates immediately.
+
+## Assign a walk-in sale to a customer later
+
+If a sale was recorded without a customer, you can assign it to a customer afterwards from the Customers flow. Its unpaid portion then joins their balance.
+
+## Download a statement
+
+From the Customers screen you can download a statement for a customer — as **CSV** (for spreadsheets) or **PDF** (to share or print) — listing their sales, payments and outstanding balance by currency. Handy at month-end, or whenever someone asks "what do I owe you?".
+
+## Tips
+
+- Record payments the day they arrive; a stale balance creates awkward phone calls.
+- Notes on payments (for example the M-Pesa reference) make reconciliation much faster later.

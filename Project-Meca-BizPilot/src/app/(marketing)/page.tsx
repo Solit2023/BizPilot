@@ -1,5 +1,4 @@
 import DeviceShowcase from "@/components/DeviceShowcase";
-import { Flutterwave, Paystack } from "@frimaicons/react";
 import ScrollReveal from "@/components/ScrollReveal";
 import Link from "next/link";
 import {
@@ -13,7 +12,6 @@ import {
   Zap,
   Smartphone,
   Users,
-  Star,
   ArrowRight,
   CheckCircle2,
   TrendingUp,
@@ -27,17 +25,17 @@ const features = [
   {
     icon: ShoppingCart,
     title: "Lightning-fast POS",
-    description: "Tap-to-add products, barcode scanning, split payments, and offline queue — built for counter speed.",
+    description: "Tap-to-add products, search by name or SKU, record part-payments, and queue sales offline — built for counter speed.",
   },
   {
     icon: Package,
     title: "Smart inventory",
-    description: "Real-time stock levels, low-stock alerts, reorder suggestions, and barcode labels — never run out.",
+    description: "Live stock levels, reorder levels and low-stock alerts in the dashboard — so you restock before you run out.",
   },
   {
     icon: FileText,
     title: "Professional invoices",
-    description: "Create, send, and track professional multi-currency invoices, including WhatsApp sharing and thermal printing.",
+    description: "Create and track professional multi-currency invoices, record payments against them, and download PDF invoices and statements to share.",
   },
   {
     icon: Receipt,
@@ -57,61 +55,19 @@ const features = [
 ];
 
 const stats = [
-  { value: "10K+", label: "Kenyan retailers" },
-  { value: "99.9%", label: "Uptime SLA" },
-  { value: "<2s", label: "POS transaction time" },
-  { value: "15", label: "Supported currencies" },
+  { value: "14", label: "Supported currencies" },
+  { value: "11", label: "Business modules in one app" },
+  { value: "CSV + PDF", label: "Reports, statements & invoices" },
+  { value: "100%", label: "Amounts stored in exact minor units" },
 ];
-
-const testimonials = [
-  {
-    quote: "BizPilot cut our checkout time in half. The offline queue saved us during the last network outage — not a single sale lost.",
-    author: "Jane Mwangi",
-    role: "Owner, Mwangi Electronics, Nairobi",
-    avatar: "JM",
-  },
-  {
-    quote: "Finally, a tool that understands Kenyan retail. M-Pesa reconciliation used to take hours; now it's automatic.",
-    author: "Peter Ochieng",
-    role: "Manager, Ochieng Wholesale, Kisumu",
-    avatar: "PO",
-  },
-  {
-    quote: "The inventory alerts mean I reorder before stockouts. My customers never hear 'we're out of that' anymore.",
-    author: "Grace Wanjiku",
-    role: "Proprietor, Wanjiku Mini-Mart, Nakuru",
-    avatar: "GW",
-  },
-];
-
-
-
-
-const trustBrands = [
-  { name: "M-PESA", slug: null },
-  { name: "Airtel Money", slug: "airtel" },
-  { name: "MTN MoMo", slug: null },
-  { name: "Orange Money", slug: "orange" },
-  { name: "Flutterwave", slug: null },
-  { name: "Paystack", slug: null },
-  { name: "Pesapal", slug: null },
-  { name: "Visa", slug: "visa" },
-  { name: "Mastercard", slug: "mastercard" },
-  { name: "PayPal", slug: "paypal" },
-  { name: "Amazon Pay", slug: null },
-  { name: "Equity Bank", slug: null },
-  { name: "KCB Bank", slug: null },
-  { name: "Co-operative Bank", slug: null },
-  { name: "Absa", slug: null },
-  { name: "Standard Bank", slug: null },
-  { name: "CRDB Bank", slug: null },
-  { name: "NMB Bank", slug: null },
-  { name: "Stanbic Bank", slug: null },
-  { name: "Access Bank", slug: null },
-  { name: "Zenith Bank", slug: null },
-  { name: "GTBank", slug: null },
-  { name: "GCB Bank", slug: null },
-  { name: "Ecobank", slug: null },
+const paymentMethods = [
+  "M-Pesa",
+  "Airtel Money",
+  "Cash",
+  "Card",
+  "Bank transfer",
+  "Cheque",
+  "On credit",
 ];
 
 
@@ -146,7 +102,7 @@ export default function LandingPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500" />
               </span>
-              Now with multi-currency & offline POS
+              Multi-currency &amp; mobile-first, with an offline sales queue
             </span>
             <h1 className="mt-6 text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-5xl lg:text-6xl leading-[1.1]">
               Simple tools.<br />
@@ -160,7 +116,7 @@ export default function LandingPage() {
                 href="/signup"
                 className="bp-btn-primary w-full sm:w-auto text-base sm:text-lg px-8 py-4"
               >
-                Start free trial
+                Create your free account
                 <ArrowRight size={20} className="ml-2" aria-hidden />
               </Link>
               <Link
@@ -171,7 +127,7 @@ export default function LandingPage() {
               </Link>
             </div>
             <p className="mt-6 text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              No credit card required · 14-day free trial · Cancel anytime
+              Free to start · No credit card required · Paid plans launching soon
             </p>
           </div>
 
@@ -183,41 +139,25 @@ export default function LandingPage() {
       </section>
 
       
-{/* Trusted payment methods and financial institutions */}
-<section className="overflow-hidden border-y border-slate-200 bg-white py-10 dark:border-white/10 dark:bg-navy-950">
-  <div className="mb-7 px-4 text-center">
-    <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-      Trusted payment methods & financial institutions
+{/* Payment methods you can record against sales and payments */}
+<section className="border-y border-slate-200 bg-white py-10 dark:border-white/10 dark:bg-navy-950" aria-labelledby="payments-heading">
+  <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+    <p id="payments-heading" className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+      Record the payment methods your customers already use
     </p>
-  </div>
-
-  <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
-    <div className="flex w-max animate-trust-scroll items-center gap-9 px-5 hover:[animation-play-state:paused] sm:gap-12">
-      {[...trustBrands, ...trustBrands, ...trustBrands].map((brand, index) => (
-        <div
-          key={`${brand.name}-${index}`}
-          title={brand.name}
-          className="flex h-10 shrink-0 items-center justify-center gap-2 opacity-75 transition-opacity hover:opacity-100"
-        >
-          {brand.name === "Flutterwave" ? (
-            <Flutterwave size={25} color="brand" />
-          ) : brand.name === "Paystack" ? (
-            <Paystack size={25} color="brand" />
-          ) : brand.slug ? (
-            <img
-              src={`https://cdn.simpleicons.org/${brand.slug}`}
-              alt={`${brand.name} logo`}
-              loading="lazy"
-              className="h-6 w-6 object-contain"
-            />
-          ) : null}
-
-          <span className="whitespace-nowrap text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-            {brand.name}
-          </span>
-        </div>
+    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+      {paymentMethods.map((method) => (
+        <span key={method} className="bp-chip bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200">
+          {method}
+        </span>
       ))}
     </div>
+    <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+      Every sale, customer payment, invoice payment and supplier payment can be recorded with its method.{" "}
+      <Link href="/integrations" className="font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">
+        See how integrations work in BizPilot
+      </Link>
+    </p>
   </div>
 </section>
 
@@ -245,7 +185,7 @@ export default function LandingPage() {
               Everything you need to run your shop
             </h2>
             <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
-              Built for Kenyan retail — fast, offline-capable, and multi-currency from day one.
+              Built for Kenyan retail — fast on any phone, multi-currency from day one, with an offline queue for sales.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -264,39 +204,25 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-24 bg-slate-50 dark:bg-navy-900" aria-labelledby="testimonials-heading">
+      {/* Customer stories */}
+      <section className="py-24 bg-slate-50 dark:bg-navy-900" aria-labelledby="stories-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 id="testimonials-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
-              Trusted by growing businesses
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 id="stories-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-navy-900 dark:text-white">
+              Real stories from real businesses — coming soon
             </h2>
             <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
-              Discover how business owners use BizPilot to simplify sales, manage inventory, and stay in control of their businesses.
+              We publish only verified customer stories, with permission. Using BizPilot in your
+              business? Tell us how it helps — and what would help more.
             </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((testimonial, i) => (
-              <ScrollReveal key={i} delay={i * 0.12}>
-              <article className="bp-card p-6 sm:p-8 relative">
-                <div className="absolute top-4 right-4 flex gap-1">
-                  {[...Array(5)].map((_, j) => (
-                    <Star key={j} size={16} className="text-amber-400 fill-current" aria-hidden />
-                  ))}
-                </div>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-7 mb-6">&ldquo;{testimonial.quote}&rdquo;</p>
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-white font-bold text-lg">
-                    {testimonial.avatar}
-                  </div>
-                  <div>
-                    <p className="text-sm sm:text-base font-semibold text-navy-900 dark:text-white">{testimonial.author}</p>
-                    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400">{testimonial.role}</p>
-                  </div>
-                </div>
-              </article>
-              </ScrollReveal>
-            ))}
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link href="/stories" className="bp-btn-primary w-full sm:w-auto">
+                Share your story
+              </Link>
+              <Link href="/demo" className="bp-btn-secondary w-full sm:w-auto">
+                Try the interactive demo
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -307,17 +233,17 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
             <h2 id="cta-heading" className="text-3xl sm:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
-              Join 10,000+ Kenyan retailers running smarter businesses
+              Run a smarter business with BizPilot
             </h2>
             <p className="mt-4 text-base sm:text-lg text-slate-300">
-              Start your 14-day free trial. No credit card required. Cancel anytime.
+              Create a free account, add your products, and record your first sale in minutes. No credit card required.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/signup"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-8 py-4 text-base sm:text-lg text-sm sm:text-base font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600"
               >
-                Start free trial
+                Create your free account
                 <ArrowRight size={20} aria-hidden />
               </Link>
               <Link
@@ -329,10 +255,10 @@ export default function LandingPage() {
             </div>
             <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               {[
-                { icon: Shield, label: "Bank-grade security", desc: "Encrypted at rest & in transit" },
+                { icon: Shield, label: "Your data, isolated", desc: "Only your business members can access your records" },
                 { icon: Zap, label: "Instant setup", desc: "Start selling in minutes" },
                 { icon: Smartphone, label: "Mobile-first", desc: "Works on any device" },
-                { icon: Wifi, label: "Offline ready", desc: "Sync when back online" },
+                { icon: Wifi, label: "Offline sales queue", desc: "Sales sync when you're back online" },
               ].map((item, i) => (
                 <ScrollReveal key={i} delay={i * 0.10} className="px-4">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 mx-auto mb-3">
@@ -357,26 +283,14 @@ export default function LandingPage() {
             name: "BizPilot",
             applicationCategory: "BusinessApplication",
             operatingSystem: "Cloud, iOS, Android",
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "KES",
-              availability: "https://schema.org/InStock",
-            },
-            description: "Mobile-first business management for Kenyan retail shops: sales, inventory, invoices, expenses, and reports in KES, USD, GBP, EUR.",
+            description: "Mobile-first business management for Kenyan retail shops: sales, inventory, invoices, expenses, and reports in KES, USD, GBP, EUR and more.",
             featureList: [
-              "Point of Sale",
-              "Inventory Management",
-              "Invoicing",
-              "Expense Tracking",
-              "Multi-currency Reports",
-              "Offline Mode",
+              "Sales recording with an offline queue",
+              "Inventory management with low-stock alerts",
+              "Invoicing with PDF download",
+              "Expense tracking",
+              "Multi-currency reports",
             ],
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.8",
-              reviewCount: "247",
-            },
           }),
         }}
       />

@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PageHeader } from "@/components/ui";
 import ScrollReveal from "@/components/ScrollReveal";
+import BarcodeScanner from "@/components/BarcodeScanner";
 
 type Product = {
   id: string;
   name: string;
   sku: string | null;
+  barcode: string | null;
   unit: string;
   sale_price_minor: number;
   cost_price_minor: number;
@@ -136,7 +138,7 @@ export default function SalesPage() {
     const { data: productData, error: productError } = await supabase
       .from("products")
       .select(
-        "id, name, sku, unit, sale_price_minor, cost_price_minor, currency, quantity_on_hand"
+        "id, name, sku, barcode, unit, sale_price_minor, cost_price_minor, currency, quantity_on_hand"
       )
       .eq("business_id", businessId)
       .eq("is_active", true)
@@ -368,7 +370,8 @@ export default function SalesPage() {
     if (!term) return true;
     return (
       product.name.toLowerCase().includes(term) ||
-      (product.sku ?? "").toLowerCase().includes(term)
+      (product.sku ?? "").toLowerCase().includes(term) ||
+      (product.barcode ?? "").toLowerCase().includes(term)
     );
   });
 
@@ -884,9 +887,25 @@ export default function SalesPage() {
                       });
                     }
                   }}
-                  placeholder="Type a product name or SKU, then tap a product below"
+                  placeholder="Type a product name, SKU or barcode, then tap a product below"
                   className="bp-input"
                 />
+                <div className="mt-2">
+                  <BarcodeScanner
+                    label="Scan barcode with camera"
+                    onDetected={(code) => {
+                      setProductSearch(code);
+                      const match = products.find((p) => (p.barcode ?? "") === code);
+                      if (match && Number(match.quantity_on_hand) > 0) {
+                        setSelectedProductId(match.id);
+                        addToCart({ productId: match.id, qty: Number(quantity) || 1 });
+                      }
+                    }}
+                  />
+                  <p className="mt-1.5 text-xs text-gray-500">
+                    Scanning fills the search (and adds an exact barcode match). No camera? Typing works the same.
+                  </p>
+                </div>
 
                 <div className="mt-3 grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="list" aria-label="Products">
                   {filteredProducts.map((product) => {
@@ -920,7 +939,7 @@ export default function SalesPage() {
                   })}
                   {filteredProducts.length === 0 && (
                     <p className="col-span-full rounded-2xl bg-slate-50 px-4 py-6 text-center text-xs sm:text-xs sm:text-sm text-slate-500 dark:bg-white/5">
-                      No products match “{productSearch}”. Try a different name or SKU.
+                      No products match “{productSearch}”. Try a different name, SKU or barcode.
                     </p>
                   )}
                 </div>

@@ -53,6 +53,27 @@ type Expense = {
   spent_at: string;
 };
 
+type InventoryProduct = {
+  id: string;
+  name: string;
+  sku: string | null;
+  quantity_on_hand: number;
+  cost_price_minor: number;
+  currency: string;
+};
+
+type OpenInvoice = {
+  id: string;
+  invoice_number: string;
+  customer_id: string | null;
+  status: string;
+  issued_at: string;
+  due_at: string | null;
+  currency: string;
+  total_minor: number;
+  amount_paid_minor: number;
+};
+
 /** Local YYYY-MM-DD bucket key. (toISOString().slice(0,10) is UTC and
  *  shifts early-morning local sales into the previous trend day.) */
 function localDateKey(value: string) {
@@ -234,6 +255,9 @@ setExpenses((expensesData || []) as Expense[]);
   const [saleItems, setSaleItems] = useState<SaleItem[]>([]);
   const [customerPayments, setCustomerPayments] = useState<CustomerPayment[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [inventoryProducts, setInventoryProducts] = useState<InventoryProduct[]>([]);
+  const [openInvoices, setOpenInvoices] = useState<OpenInvoice[]>([]);
+  const [customerNames, setCustomerNames] = useState<Record<string, string>>({});
 
 const [reportLoading, setReportLoading] = useState(false);
   const reportCurrency = selectedCurrency || business?.base_currency || "KES";
@@ -455,6 +479,75 @@ const productProfitability = Object.values(
 const lowestProfitProducts = [...productProfitability]
   .sort((a, b) => a.profit - b.profit)
   .slice(0, 5);
+
+// --- Current-state insights (stock value, slow movers, receivables) ---
+// All amounts stay in their own currency; only the selected report
+// currency is totalled here, matching the period report above.
+const stockLines = inventoryProducts
+  .filter((p) => p.currency === reportCurrency)
+  .map((p) => ({
+    ...p,
+    qty: Number(p.quantity_on_hand),
+    valueMinor: Math.round(Number(p.quantity_on_hand) * Number(p.cost_price_minor)),
+  }));
+const stockValueMinor = stockLines.reduce((sum, p) => sum + p.valueMinor, 0);
+const topStockLines = [...stockLines].sort((a, b) => b.valueMinor - a.valueMinor).slice(0, 5);
+
+const soldProductIds = new Set(
+  saleItems.map((item) => item.product_id).filter((id): id is string => Boolean(id)),
+);
+const slowMovingProducts = stockLines
+  .filter((p) => p.qty > 0 && !soldProductIds.has(p.id))
+  .sort((a, b) => b.valueMinor - a.valueMinor)
+  .slice(0, 8);
+
+const receivables = openInvoices
+  .filter((inv) => inv.currency === reportCurrency)
+  .map((inv) => ({
+    ...inv,
+    balanceMinor: Number(inv.total_minor) - Number(inv.amount_paid_minor),
+  }))
+  .filter((inv) => inv.balanceMinor > 0);
+const totalReceivablesMinor = receivables.reduce((sum, inv) => sum + inv.balanceMinor, 0);
+
+const ageingBuckets = (() => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const buckets = [
+    { label: "Not yet due", amountMinor: 0, count: 0 },
+    { label: "1–30 days overdue", amountMinor: 0, count: 0 },
+    { label: "31–60 days overdue", amountMinor: 0, count: 0 },
+    { label: "61–90 days overdue", amountMinor: 0, count: 0 },
+    { label: "Over 90 days overdue", amountMinor: 0, count: 0 },
+  ];
+  for (const inv of receivables) {
+    const dueRaw = inv.due_at || inv.issued_at;
+    const due = new Date(dueRaw);
+    due.setHours(0, 0, 0, 0);
+    const daysOverdue = Math.floor((today.getTime() - due.getTime()) / 86_400_000);
+    const index =
+      daysOverdue <= 0 ? 0 : daysOverdue <= 30 ? 1 : daysOverdue <= 60 ? 2 : daysOverdue <= 90 ? 3 : 4;
+    buckets[index].amountMinor += inv.balanceMinor;
+    buckets[index].count += 1;
+  }
+  return buckets;
+})();
+
+const receivablesByCustomer = Object.values(
+  receivables.reduce((groups, inv) => {
+    const key = inv.customer_id || "walk-in";
+    if (!groups[key]) {
+      groups[key] = {
+        name: inv.customer_id ? (customerNames[inv.customer_id] ?? "Unknown customer") : "No customer recorded",
+        amountMinor: 0,
+        count: 0,
+      };
+    }
+    groups[key].amountMinor += inv.balanceMinor;
+    groups[key].count += 1;
+    return groups;
+  }, {} as Record<string, { name: string; amountMinor: number; count: number }>),
+).sort((a, b) => b.amountMinor - a.amountMinor).slice(0, 5);
 function exportCSV() {
   const rows = [
     ["BIZPILOT SALES REPORT"],
@@ -518,6 +611,44 @@ function printReport() {
   window.print();
 }
 
+  /**
+   * Current-state insight data (independent of the selected period):
+   * live stock for valuation/slow-movers, open invoices for receivables
+   * ageing, and customer names. Failures degrade to empty sections
+   * rather than blocking the period report.
+   */
+  async function loadInsightData(businessId: string) {
+    const [productsRes, invoicesRes, customersRes] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id, name, sku, quantity_on_hand, cost_price_minor, currency")
+        .eq("business_id", businessId)
+        .eq("is_active", true)
+        .limit(5000),
+      supabase
+        .from("invoices")
+        .select("id, invoice_number, customer_id, status, issued_at, due_at, currency, total_minor, amount_paid_minor")
+        .eq("business_id", businessId)
+        .in("status", ["sent", "partially_paid", "overdue"])
+        .limit(5000),
+      supabase
+        .from("customers")
+        .select("id, name")
+        .eq("business_id", businessId)
+        .limit(5000),
+    ]);
+
+    if (!productsRes.error) setInventoryProducts((productsRes.data || []) as InventoryProduct[]);
+    if (!invoicesRes.error) setOpenInvoices((invoicesRes.data || []) as OpenInvoice[]);
+    if (!customersRes.error) {
+      const names: Record<string, string> = {};
+      ((customersRes.data || []) as { id: string; name: string }[]).forEach((c) => {
+        names[c.id] = c.name;
+      });
+      setCustomerNames(names);
+    }
+  }
+
   useEffect(() => {
     loadBusiness();
   }, []);
@@ -556,6 +687,7 @@ function printReport() {
 
       setBusiness(businessData);
       await loadReportData(businessData.id, period, undefined, undefined, businessData.base_currency);
+      await loadInsightData(businessData.id);
     } catch (err) {
       setError(
         err instanceof Error
@@ -1187,6 +1319,126 @@ function printReport() {
   </div>
   </ScrollReveal>
 )}
+
+  {/* Current-state insights: stock value, slow movers, receivables ageing.
+      These are as of today (not the selected period) except slow movers,
+      which use the selected period's sales. Amounts show only the
+      selected report currency. */}
+  <ScrollReveal className="report-reveal">
+  <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+    <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">
+      Stock valuation
+    </h2>
+    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+      Current stock valued at each product&apos;s latest cost price, in {reportCurrency}.
+      Products priced at zero cost contribute zero — keep cost prices current for a reliable figure.
+    </p>
+    <p className="text-2xl font-bold text-slate-900 dark:text-white">
+      {formatReportMoney(stockValueMinor, reportCurrency)}
+      <span className="ml-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+        across {stockLines.length} product{stockLines.length === 1 ? "" : "s"} in stock counts
+      </span>
+    </p>
+    {topStockLines.length > 0 && (
+      <div className="overflow-x-auto mt-4">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-slate-50 dark:bg-navy-800/50 text-slate-600 dark:text-slate-400">
+            <tr><th className="p-3">Most valuable stock</th><th className="p-3">Quantity</th><th className="p-3">Unit cost</th><th className="p-3">Stock value</th></tr>
+          </thead>
+          <tbody>
+            {topStockLines.map((p) => (
+              <tr key={p.id} className="border-t">
+                <td className="p-3 font-medium">{p.name}{p.sku ? <span className="text-slate-400"> · {p.sku}</span> : null}</td>
+                <td className="p-3">{p.qty}</td>
+                <td className="p-3">{formatReportMoney(Number(p.cost_price_minor), reportCurrency)}</td>
+                <td className="p-3 font-semibold">{formatReportMoney(p.valueMinor, reportCurrency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+  </ScrollReveal>
+
+  <ScrollReveal className="report-reveal">
+  <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+    <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">
+      Slow-moving stock
+    </h2>
+    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+      Products with stock on hand but no sales in the selected period, ranked by stock value.
+      A product that just arrived will appear here until it sells — judge with context.
+    </p>
+    {slowMovingProducts.length === 0 ? (
+      <p className="text-slate-500 dark:text-slate-400">
+        {stockLines.some((p) => p.qty > 0)
+          ? "Every stocked product sold at least once in this period."
+          : "No stock on hand to assess."}
+      </p>
+    ) : (
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-slate-50 dark:bg-navy-800/50 text-slate-600 dark:text-slate-400">
+            <tr><th className="p-3">Product</th><th className="p-3">Quantity on hand</th><th className="p-3">Stock value</th></tr>
+          </thead>
+          <tbody>
+            {slowMovingProducts.map((p) => (
+              <tr key={p.id} className="border-t">
+                <td className="p-3 font-medium">{p.name}{p.sku ? <span className="text-slate-400"> · {p.sku}</span> : null}</td>
+                <td className="p-3">{p.qty}</td>
+                <td className="p-3">{formatReportMoney(p.valueMinor, reportCurrency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+  </ScrollReveal>
+
+  <ScrollReveal className="report-reveal">
+  <div className="bg-white border rounded-xl p-6 dark:bg-navy-800 dark:border-white/10">
+    <h2 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">
+      Invoice receivables ageing
+    </h2>
+    <p className="text-xs sm:text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+      Open invoice balances in {reportCurrency} by how far past the due date they are
+      (invoices without a due date age from the issue date). Total outstanding:{" "}
+      <span className="font-semibold text-slate-900 dark:text-white">{formatReportMoney(totalReceivablesMinor, reportCurrency)}</span>{" "}
+      across {receivables.length} invoice{receivables.length === 1 ? "" : "s"}.
+    </p>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm text-left">
+        <thead className="bg-slate-50 dark:bg-navy-800/50 text-slate-600 dark:text-slate-400">
+          <tr><th className="p-3">Ageing bucket</th><th className="p-3">Invoices</th><th className="p-3">Amount outstanding</th></tr>
+        </thead>
+        <tbody>
+          {ageingBuckets.map((bucket) => (
+            <tr key={bucket.label} className="border-t">
+              <td className="p-3 font-medium">{bucket.label}</td>
+              <td className="p-3">{bucket.count}</td>
+              <td className="p-3">{formatReportMoney(bucket.amountMinor, reportCurrency)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {receivablesByCustomer.length > 0 && (
+      <>
+        <h3 className="mt-5 text-sm font-semibold text-slate-900 dark:text-white">Largest outstanding balances</h3>
+        <ul className="mt-2 space-y-1.5 text-sm">
+          {receivablesByCustomer.map((row) => (
+            <li key={row.name} className="flex items-center justify-between gap-3">
+              <span className="text-slate-700 dark:text-slate-200">{row.name} <span className="text-slate-400">({row.count} invoice{row.count === 1 ? "" : "s"})</span></span>
+              <span className="font-semibold text-slate-900 dark:text-white">{formatReportMoney(row.amountMinor, reportCurrency)}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+  </ScrollReveal>
           </div>
         )}
       </div>

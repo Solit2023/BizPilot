@@ -1,9 +1,10 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase/client";
 import { Eye, EyeOff } from "lucide-react";
+import { isPlanId, planById, type PlanId } from "../../lib/plans";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -13,6 +14,24 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [planIntent, setPlanIntent] = useState<PlanId | null>(null);
+
+  // Pricing CTAs link here with ?plan=basic|pro|toolkit. Paid billing is not
+  // live yet, so this is stored as intent only (localStorage + auth metadata)
+  // and never gates any feature.
+  useEffect(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get("plan");
+      const stored = window.localStorage.getItem("bizpilot-plan-intent");
+      const candidate = isPlanId(fromUrl) ? fromUrl : isPlanId(stored) ? stored : null;
+      if (candidate) {
+        setPlanIntent(candidate);
+        window.localStorage.setItem("bizpilot-plan-intent", candidate);
+      }
+    } catch {
+      // Storage/URL unavailable — signup still works without a plan intent.
+    }
+  }, []);
 
   async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,6 +58,7 @@ export default function SignupPage() {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          ...(planIntent ? { data: { plan_intent: planIntent } } : {}),
         },
       });
 
@@ -133,6 +153,15 @@ export default function SignupPage() {
           <p className="mt-2 text-sm leading-6 text-gray-500">
             Join BizPilot and take control of your business.
           </p>
+
+          {planIntent && (
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+              <p>
+                You selected the <strong>{planById(planIntent).name}</strong> plan. Paid plans are launching
+                soon — your account is free to use today, nothing is charged, and no features are locked.
+              </p>
+            </div>
+          )}
 
           <form onSubmit={handleSignup} className="mt-7 space-y-4">
 
@@ -253,12 +282,12 @@ export default function SignupPage() {
             <div className="h-px flex-1 bg-gray-200" />
           </div>
 
-          <button
-            type="button"
-            onClick={handleGoogleSignup}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
+            <button
+              type="button"
+              onClick={handleGoogleSignup}
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 font-semibold !text-white transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
             <svg
               viewBox="0 0 48 48"
               className="h-5 w-5"

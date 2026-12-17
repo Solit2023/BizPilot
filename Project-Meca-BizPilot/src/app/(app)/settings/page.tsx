@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { PageHeader, SkeletonPanel } from "@/components/ui";
+import ExportCentre from "@/components/settings/ExportCentre";
+import ActivityLog from "@/components/settings/ActivityLog";
 
 type BusinessProfile = {
   id: string;
@@ -426,6 +428,15 @@ async function handleSignOut() {
               </div>
             </div>
           </section>
+
+          <div className="mt-6">
+            <ExportCentre businessId={business.id} businessName={business.name} />
+          </div>
+
+          <div className="mt-6">
+            <ActivityLog businessId={business.id} />
+          </div>
+
             </>
           )}
       </div>

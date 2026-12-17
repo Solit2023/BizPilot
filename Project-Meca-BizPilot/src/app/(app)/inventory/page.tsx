@@ -6,11 +6,13 @@ import ScrollReveal from "@/components/ScrollReveal";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import BarcodeScanner from "@/components/BarcodeScanner";
 
 type Product = {
   id: string;
   name: string;
   sku: string | null;
+  barcode: string | null;
   unit: string;
   sale_price_minor: number;
   cost_price_minor: number;
@@ -51,6 +53,7 @@ export default function InventoryPage() {
 
   const [name, setName] = useState("");
   const [sku, setSku] = useState("");
+  const [barcode, setBarcode] = useState("");
   const [unit, setUnit] = useState("piece");
   const [salePrice, setSalePrice] = useState("");
   const [costPrice, setCostPrice] = useState("");
@@ -64,6 +67,7 @@ export default function InventoryPage() {
   const [adjustmentReference, setAdjustmentReference] = useState("");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [editSku, setEditSku] = useState("");
+  const [editBarcode, setEditBarcode] = useState("");
   const [editSalePrice, setEditSalePrice] = useState("");
   const [editCostPrice, setEditCostPrice] = useState("");
   const [editQuantity, setEditQuantity] = useState("");
@@ -191,9 +195,18 @@ export default function InventoryPage() {
 
     const toMinorUnits = (value: number) => Math.round(value * 100);
 
+    const cleanBarcode = barcode.trim();
+    if (
+      cleanBarcode &&
+      products.some((p) => (p.barcode ?? "") === cleanBarcode)
+    ) {
+      setError("That barcode is already used by another product in this business. Barcodes must be unique — check the existing product or enter a different barcode.");
+      return;
+    }
+
     setSaving(true);
 
-    const { error: createError } = await supabase.rpc(
+    const { data: newProductId, error: createError } = await supabase.rpc(
       "create_inventory_product",
       {
         p_business_id: business.id,
@@ -211,10 +224,37 @@ export default function InventoryPage() {
 
     if (createError) {
       setError(createError.message);
+    } else if (cleanBarcode && newProductId) {
+      // Barcode column is written directly (the RPC predates it); the
+      // unique index is the backstop if two staff race the same code.
+      const { error: barcodeError } = await supabase
+        .from("products")
+        .update({ barcode: cleanBarcode })
+        .eq("id", newProductId as string)
+        .eq("business_id", business.id);
+      if (barcodeError) {
+        setError(
+          barcodeError.code === "23505"
+            ? "Product was added, but that barcode is already used by another product. Open the product in the list and fix its barcode."
+            : `Product was added, but saving its barcode failed: ${barcodeError.message}`,
+        );
+        await loadInventory();
+      } else {
+        setSuccess("Product added successfully.");
+        setName("");
+        setSku("");
+        setBarcode("");
+        setSalePrice("");
+        setCostPrice("");
+        setQuantity("0");
+        setReorderLevel("0");
+        await loadInventory();
+      }
     } else {
       setSuccess("Product added successfully.");
       setName("");
       setSku("");
+      setBarcode("");
       setSalePrice("");
       setCostPrice("");
       setQuantity("0");
@@ -355,6 +395,31 @@ async function updateProductLevels(
       return;
     }
 
+    const cleanEditBarcode = editBarcode.trim();
+    if (
+      cleanEditBarcode &&
+      products.some(
+        (p) => p.id !== editingProduct.id && (p.barcode ?? "") === cleanEditBarcode,
+      )
+    ) {
+      setError("That barcode is already used by another product in this business. Barcodes must be unique.");
+      return;
+    }
+
+    const { error: barcodeError } = await supabase
+      .from("products")
+      .update({ barcode: cleanEditBarcode || null })
+      .eq("id", editingProduct.id)
+      .eq("business_id", business.id);
+    if (barcodeError) {
+      setError(
+        barcodeError.code === "23505"
+          ? "That barcode is already used by another product in this business. Barcodes must be unique."
+          : `Saving the barcode failed: ${barcodeError.message}`,
+      );
+      return;
+    }
+
     const { error: levelsError } = await supabase.rpc(
       "update_inventory_product_levels",
       {
@@ -412,7 +477,8 @@ async function updateProductLevels(
     const matchesSearch =
       !term ||
       product.name.toLowerCase().includes(term) ||
-      (product.sku ?? "").toLowerCase().includes(term);
+      (product.sku ?? "").toLowerCase().includes(term) ||
+      (product.barcode ?? "").toLowerCase().includes(term);
     const qty = Number(product.quantity_on_hand);
     const reorder = Number(product.reorder_level);
     const matchesFilter =
@@ -713,6 +779,17 @@ async function updateProductLevels(
               className="border rounded-lg p-3"
             />
 
+            <div className="flex items-center gap-2">
+              <input
+                placeholder="Barcode (optional)"
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+                className="border rounded-lg p-3 w-full"
+                aria-label="Barcode (optional)"
+              />
+              <BarcodeScanner label="Scan" onDetected={(code) => setBarcode(code)} />
+            </div>
+
             <select
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
@@ -905,6 +982,20 @@ async function updateProductLevels(
               </label>
 
               <label className="text-sm font-medium text-gray-700">
+                Barcode (unique in this business)
+                <div className="mt-1 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={editBarcode}
+                    onChange={(e) => setEditBarcode(e.target.value)}
+                    placeholder="Leave blank for none"
+                    className="w-full border rounded-lg p-3"
+                  />
+                  <BarcodeScanner label="Scan" onDetected={(code) => setEditBarcode(code)} />
+                </div>
+              </label>
+
+              <label className="text-sm font-medium text-gray-700">
                 Selling price ({editingProduct.currency})
                 <input
                   required
@@ -1071,7 +1162,7 @@ async function updateProductLevels(
                         type="button"
                         onClick={() => {
                           setEditingProduct(product);
-                          setEditSku(product.sku ?? "");
+                          setEditSku(product.sku ?? ""); setEditBarcode(product.barcode ?? "");
                           setEditSalePrice(String(product.sale_price_minor / 100));
                           setEditCostPrice(String(product.cost_price_minor / 100));
                           setEditQuantity(String(product.quantity_on_hand));
@@ -1146,7 +1237,7 @@ async function updateProductLevels(
                             type="button"
                             onClick={() => {
                               setEditingProduct(product);
-                              setEditSku(product.sku ?? "");
+                              setEditSku(product.sku ?? ""); setEditBarcode(product.barcode ?? "");
                               setEditSalePrice(String(product.sale_price_minor / 100));
                               setEditCostPrice(String(product.cost_price_minor / 100));
                               setEditQuantity(String(product.quantity_on_hand));

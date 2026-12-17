@@ -106,9 +106,85 @@ export default function FeaturesPage() {
         ))}
       </div>
 
+      {/* Product walkthrough */}
+      <section className="mt-20" aria-labelledby="walkthrough-heading">
+        <div className="max-w-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-500">
+            Product walkthrough
+          </p>
+          <h2 id="walkthrough-heading" className="mt-3 text-2xl font-bold tracking-tight text-navy-900 dark:text-white sm:text-3xl">
+            A typical BizPilot day, step by step
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300 sm:text-base">
+            From opening the shop to checking the numbers at night. You can try every step below with
+            sample data in the{" "}
+            <Link href="/demo" className="font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">
+              interactive demo
+            </Link>
+            .
+          </p>
+        </div>
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              title: "Create your business workspace",
+              text: "Sign up, name your business, and pick your country and base currency during onboarding.",
+            },
+            {
+              title: "Add your products",
+              text: "Create products with names, SKUs, sale and cost prices, quantities and reorder levels.",
+            },
+            {
+              title: "Record a sale",
+              text: "Tap products at the counter, apply discounts if needed, and record cash, M-Pesa, card or credit.",
+            },
+            {
+              title: "Track inventory automatically",
+              text: "Stock decreases with every sale, increases with purchases, and low-stock alerts warn you in time.",
+            },
+            {
+              title: "Record expenses",
+              text: "Log rent, transport and airtime the moment they happen so cash flow stays honest.",
+            },
+            {
+              title: "Manage customers & balances",
+              text: "See exactly what each customer bought, paid and still owes — with CSV/PDF statements.",
+            },
+            {
+              title: "Issue invoices & take payments",
+              text: "Create professional invoices, record part or full payments, and download PDFs to share.",
+            },
+            {
+              title: "Restock from suppliers",
+              text: "Record purchases, track supplier balances and log supplier payments as stock arrives.",
+            },
+            {
+              title: "Review reports & cash flow",
+              text: "Close the day with revenue, cost of goods, gross and net profit, and money in vs out.",
+            },
+          ].map((step, index) => (
+            <li key={step.title} className="bp-card flex gap-4 p-5">
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white"
+                aria-hidden
+              >
+                {index + 1}
+              </span>
+              <span>
+                <h3 className="text-sm font-bold text-navy-900 dark:text-white sm:text-base">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">{step.text}</p>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <div className="mt-14 flex flex-wrap gap-3">
         <Link href="/signup" className="bp-btn-primary">
           Start free
+        </Link>
+        <Link href="/demo" className="bp-btn-secondary">
+          Try the demo
         </Link>
         <Link href="/contact" className="bp-btn-secondary">
           Talk to us

@@ -22,22 +22,22 @@ const values = [
   {
     icon: Shield,
     title: "Trust by default",
-    description: "Your data is yours. Bank-grade encryption, no selling to third parties, full export anytime.",
+    description: "Your data is yours. Business-isolated access controls, no selling your data, and CSV/PDF exports of your records.",
   },
   {
     icon: Zap,
     title: "Speed matters",
-    description: "Counter-speed POS, instant sync, offline-first. Downtime costs sales — we eliminate it.",
+    description: "Fast, tap-friendly sales on any phone, with an offline queue so a dropped connection doesn't stop the counter.",
   },
   {
     icon: Lightbulb,
     title: "Practical innovation",
-    description: "No feature bloat. Tools that solve real problems: M-Pesa reconciliation, stock alerts, multi-currency.",
+    description: "No feature bloat. Tools that solve real problems: recording M-Pesa and other payments, low-stock alerts, multi-currency records.",
   },
   {
     icon: Globe,
     title: "Local context, global standards",
-    description: "Built in Kenya, for Kenya. KES/USD/GBP/EUR, M-Pesa, Pesapal, Swahili-ready — world-class UX.",
+    description: "Built in Kenya, for businesses everywhere. KES-first with USD, GBP, EUR and more currencies supported.",
   },
   {
     icon: Users,
@@ -47,19 +47,19 @@ const values = [
 ];
 
 const team = [
-  { name: "Theophilus Kibet", role: "Founder & CEO", bio: "Ex-Safaricom, Stripe. Built payments for 20M+ users.", avatar: "TK" },
-  { name: "Grace Wanjiku", role: "Head of Product", bio: "Ex-Twiga Foods. Obsessed with duka workflow optimization.", avatar: "GW" },
-  { name: "Peter Ochieng", role: "Lead Engineer", bio: "Ex-Andela, Flutterwave. Offline-first architecture expert.", avatar: "PO" },
-  { name: "Jane Mwangi", role: "Customer Success", bio: "Former shop owner. Knows every pain point firsthand.", avatar: "JM" },
+  { name: "Theophilus Kibet", role: "Founder & CEO", bio: "Started BizPilot after watching shop owners juggle notebooks, payment messages and spreadsheets.", avatar: "TK" },
+  { name: "Grace Wanjiku", role: "Head of Product", bio: "Focused on making everyday duka workflows — sales, stock and payments — effortless on a phone.", avatar: "GW" },
+  { name: "Peter Ochieng", role: "Lead Engineer", bio: "Builds the reliable, mobile-first platform behind sales, inventory, invoices and reports.", avatar: "PO" },
+  { name: "Jane Mwangi", role: "Customer Success", bio: "Talks to shop owners every week so new features solve real counter and back-office problems.", avatar: "JM" },
 ];
 
 const differentiators = [
-  { title: "Offline-first POS", description: "Sales queue locally, sync automatically when connection returns. Zero lost transactions." },
-  { title: "True multi-currency", description: "Every amount stored in minor units. Never sums KES + USD without explicit FX conversion." },
-  { title: "M-Pesa native", description: "STK Push verification, auto-reconciliation, payment links — built for how Kenya pays." },
-  { title: "Thermal printing", description: "58mm/80mm receipts, barcode labels, invoice PDFs — print directly from phone or POS." },
-  { title: "WhatsApp sharing", description: "One-tap share invoices, receipts, payment reminders via WhatsApp/SMS." },
-  { title: "Data ownership", description: "Full CSV/JSON export anytime. No vendor lock-in. Your business, your data." },
+  { title: "Offline sales queue", description: "Sales recorded without a connection are queued on your device and sync automatically when you're back online." },
+  { title: "True multi-currency", description: "Every amount stored in exact minor units. Never sums KES + USD without explicit conversion." },
+  { title: "Records how Kenya pays", description: "Record M-Pesa, cash, card, bank transfer and cheque against sales, invoices and supplier payments." },
+  { title: "PDF invoices & statements", description: "Download professional invoice PDFs and customer/supplier statements (PDF or CSV) to share or print." },
+  { title: "Low-stock alerts", description: "Set a reorder level per product and see low-stock warnings on your dashboard and in notifications." },
+  { title: "Data ownership", description: "Export reports, cash flow and statements as CSV, and invoices as PDF. No vendor lock-in. Your business, your data." },
 ];
 
 export const metadata = {
@@ -97,7 +97,7 @@ export default function AboutPage() {
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/signup" className="bp-btn-primary text-lg px-8 py-4">
-                Start free trial
+                Create your free account
                 <ArrowRight size={20} className="ml-2" aria-hidden />
               </Link>
               <Link href="/contact" className="bp-btn-secondary text-lg px-8 py-4">
@@ -127,13 +127,13 @@ export default function AboutPage() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <span className="bp-chip bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-                  <CheckCircle2 size={14} aria-hidden /> Offline-first
+                  <CheckCircle2 size={14} aria-hidden /> Offline sales queue
                 </span>
                 <span className="bp-chip bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
                   <CheckCircle2 size={14} aria-hidden /> Multi-currency
                 </span>
                 <span className="bp-chip bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-300">
-                  <CheckCircle2 size={14} aria-hidden /> M-Pesa native
+                  <CheckCircle2 size={14} aria-hidden /> M-Pesa recording
                 </span>
                 <span className="bp-chip bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
                   <CheckCircle2 size={14} aria-hidden /> Data export
@@ -143,20 +143,20 @@ export default function AboutPage() {
             <div className="relative">
               <div className="aspect-square bg-gradient-to-br from-brand-500/20 to-blue-500/10 dark:from-emerald-500/20 dark:to-blue-500/10 rounded-3xl p-1">
                 <div className="aspect-square bg-white/80 dark:bg-navy-800/80 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
-                  <div className="text-6xl font-bold text-brand-500 mb-2">10K+</div>
-                  <div className="text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">Shops powered</div>
+                  <div className="text-6xl font-bold text-brand-500 mb-2">14</div>
+                  <div className="text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">Currencies supported</div>
                   <div className="mt-8 grid grid-cols-3 gap-4 text-center">
                     <div>
-                      <div className="text-2xl font-bold text-navy-900 dark:text-white">99.9%</div>
-                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Uptime</div>
+                      <div className="text-2xl font-bold text-navy-900 dark:text-white">11</div>
+                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Business modules</div>
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-navy-900 dark:text-white">&lt;2s</div>
-                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">POS speed</div>
+                      <div className="text-2xl font-bold text-navy-900 dark:text-white">CSV+PDF</div>
+                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Exports</div>
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-navy-900 dark:text-white">4</div>
-                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Currencies</div>
+                      <div className="text-2xl font-bold text-navy-900 dark:text-white">1</div>
+                      <div className="text-xs sm:text-xs sm:text-sm text-slate-500">Workspace per business</div>
                     </div>
                   </div>
                 </div>
@@ -226,7 +226,7 @@ export default function AboutPage() {
               The team behind BizPilot
             </h2>
             <p className="mt-4 text-base sm:text-base sm:text-base sm:text-lg text-slate-600 dark:text-slate-300">
-              Former Safaricom, Stripe, Twiga, Flutterwave — united by one mission.
+              A small team in Kenya, united by one mission: simpler tools for growing businesses.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -252,11 +252,11 @@ export default function AboutPage() {
             Ready to run a smarter business?
           </h2>
           <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
-            Join thousands of Kenyan retailers saving hours every week with BizPilot.
+            Create a free BizPilot account and replace the notebook with one calm workspace for sales, stock and money.
           </p>
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/signup" className="bp-btn-primary text-lg px-8 py-4">
-              Start free trial
+              Create your free account
               <ArrowRight size={20} className="ml-2" aria-hidden />
             </Link>
             <Link href="/contact" className="bp-btn-secondary border-white/20 text-white hover:bg-white/10 text-lg px-8 py-4">
